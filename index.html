@@ -2059,6 +2059,19 @@ body.vx-lock{overflow:hidden}
 .dgx-k b{display:block;font-family:var(--fd);font-size:32px;line-height:1.1;margin-top:4px;color:#93C5FD}
 .dgx-k.red{border-color:rgba(248,113,113,.65);box-shadow:0 0 18px rgba(239,68,68,.22) inset}.dgx-k.red b{color:#F87171}
 .dgx-k em{display:block;font-style:normal;font-size:11px;line-height:1.25;color:#A5B4FC;margin-top:2px}
+.dgx-k.tap{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.dgx-k.tap:active{transform:scale(.97)}
+.dgx-k.tap.sel{background:rgba(30,48,105,.9)}
+.dgx-k.tap.sel.red{box-shadow:0 0 0 2px #F87171,0 0 18px rgba(239,68,68,.35) inset}.dgx-k.tap.sel.green{box-shadow:0 0 0 2px #34D399,0 0 18px rgba(16,185,129,.3) inset}
+.dgx-k .tapi{position:absolute;right:9px;top:9px;width:14px;height:14px;opacity:.7;transition:transform .2s}.dgx-k.sel .tapi{transform:rotate(180deg)}
+.dgx-kl{margin:-6px 0 16px;border-radius:16px;padding:12px;background:rgba(15,29,69,.72);border:1.5px solid rgba(147,197,253,.3)}
+.dgx-kl.red{border-color:rgba(248,113,113,.55)}.dgx-kl.green{border-color:rgba(52,211,153,.5)}
+.dgx-kl h4{margin:0 0 8px;font-size:14px;color:#E0E7FF;display:flex;align-items:center;gap:8px}.dgx-kl h4 button{margin-left:auto;background:none;border:0;color:#A5B4FC;font-size:20px;line-height:1;cursor:pointer}
+.dgx-kl .it{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid rgba(147,197,253,.15);cursor:pointer}
+.dgx-kl .it:first-of-type{border-top:0}
+.dgx-kl .it b{flex:1;min-width:0;font-size:14px;color:#fff}.dgx-kl .it small{display:block;font-weight:500;font-size:12px;color:#A5B4FC}
+.dgx-kl .tg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(147,197,253,.18);color:#BFDBFE}
+.dgx-kl .tg.r{background:rgba(239,68,68,.22);color:#FCA5A5}.dgx-kl .tg.g{background:rgba(16,185,129,.2);color:#6EE7B7}
 .dgx-k.green{border-color:rgba(52,211,153,.6);box-shadow:0 0 18px rgba(16,185,129,.2) inset}.dgx-k.green b{color:#34D399}
 .dgx-seg{display:flex;padding:4px;border-radius:99px;background:rgba(15,29,69,.72);border:1px solid rgba(147,197,253,.25);margin:0 0 18px}
 .dgx-seg button{flex:1;border:0;background:transparent;color:#9FB3E0;font-family:var(--fd);font-weight:600;font-size:15px;padding:10px;border-radius:99px;cursor:pointer}
@@ -2303,7 +2316,7 @@ body.vx-lock{overflow:hidden}
         </div>
         <div class="dgx" id="dg_groups">
           <div id="dg_chartwrap" hidden></div>
-          <div class="dgx-kpi" id="dg_kpi"></div>
+          <div class="dgx-kpi" id="dg_kpi"></div><div id="dg_kplist"></div>
           <div class="dgx-seg" id="dg_seg"><button type="button" data-lg="Men" class="on" data-i18n="dg_men">Men</button><button type="button" data-lg="Women" data-i18n="dg_women">Women</button></div>
           <div id="dg_list"></div>
         </div>
@@ -3364,8 +3377,11 @@ Object.assign(T.nl,{"mbook": "Documenten", "bk_home_d": "Officiële reglementen,
 Object.assign(T.en,{"dvh_next": "Your next match", "dvh_by": "Be at the venue by ", "dvh_plan": "Plan my drive", "dvh_now": "Leave now", "dvh_q_home": "Drive home", "dvh_q_refs": "Referees on the road", "dvh_other": "My other matches", "dvh_trips": "Planned trips"});
 Object.assign(T.fr,{"dvh_next": "Votre prochain match", "dvh_by": "À la salle à ", "dvh_plan": "Planifier mon trajet", "dvh_now": "Partir maintenant", "dvh_q_home": "Rentrer à la maison", "dvh_q_refs": "Arbitres sur la route", "dvh_other": "Mes autres matchs", "dvh_trips": "Trajets prévus"});
 Object.assign(T.nl,{"dvh_next": "Je volgende wedstrijd", "dvh_by": "In de sporthal om ", "dvh_plan": "Mijn rit plannen", "dvh_now": "Nu vertrekken", "dvh_q_home": "Naar huis", "dvh_q_refs": "Scheidsrechters onderweg", "dvh_other": "Mijn andere wedstrijden", "dvh_trips": "Geplande ritten"});
+Object.assign(T.en,{"dg_lg_m": "Men", "dg_lg_w": "Women", "dg_close": "Close", "dg_k_solved": "{n} solved", "dg_k_open1": "1 open", "dg_k_openn": "{n} open", "dg_k_none_open": "No team has an open problem.", "dg_k_none_clean": "No team without open problems yet."});
 Object.assign(T.en,{"dg_k_of": "of {n} teams with reports", "dg_k_open": "Teams with open problems", "dg_k_rep": "Reports", "dg_k_clean": "Teams without open problems", "dg_attn": "Needs attention", "dg_seen": "Issues reported", "dg_good": "All good", "dg_iss_n": "{n} issues", "dg_iss_1": "1 issue", "dg_last": "last {d}", "dg_noiss": "No issues", "dg_st_open": "Problem still open", "dg_st_ok": "No open problem"});
+Object.assign(T.fr,{"dg_lg_m": "Hommes", "dg_lg_w": "Dames", "dg_close": "Fermer", "dg_k_solved": "{n} résolus", "dg_k_open1": "1 ouvert", "dg_k_openn": "{n} ouverts", "dg_k_none_open": "Aucune équipe n'a de problème ouvert.", "dg_k_none_clean": "Aucune équipe sans problème ouvert pour l'instant."});
 Object.assign(T.fr,{"dg_k_of": "sur {n} équipes avec rapports", "dg_k_open": "Équipes avec problème ouvert", "dg_k_rep": "Rapports", "dg_k_clean": "Équipes sans problème ouvert", "dg_attn": "À surveiller", "dg_seen": "Problèmes signalés", "dg_good": "Tout est OK", "dg_iss_n": "{n} problèmes", "dg_iss_1": "1 problème", "dg_last": "dernier {d}", "dg_noiss": "Aucun problème", "dg_st_open": "Problème encore ouvert", "dg_st_ok": "Aucun problème ouvert"});
+Object.assign(T.nl,{"dg_lg_m": "Heren", "dg_lg_w": "Dames", "dg_close": "Sluiten", "dg_k_solved": "{n} opgelost", "dg_k_open1": "1 open", "dg_k_openn": "{n} open", "dg_k_none_open": "Geen enkele ploeg heeft een open probleem.", "dg_k_none_clean": "Nog geen ploeg zonder open probleem."});
 Object.assign(T.nl,{"dg_k_of": "van {n} ploegen met rapporten", "dg_k_open": "Ploegen met open probleem", "dg_k_rep": "Rapporten", "dg_k_clean": "Ploegen zonder open probleem", "dg_attn": "Aandacht nodig", "dg_seen": "Gemelde problemen", "dg_good": "Alles OK", "dg_iss_n": "{n} problemen", "dg_iss_1": "1 probleem", "dg_last": "laatste {d}", "dg_noiss": "Geen problemen", "dg_st_open": "Probleem nog open", "dg_st_ok": "Geen open probleem"});
 Object.assign(T.en,{vx_search_ph:"Search videos",vx_featured:"Featured",vx_watch:"Watch",vx_open_sl:"Open",vx_topics:"Browse by topic",vx_latest:"Latest videos",vx_back:"All videos",vx_results:"Results",vt_rules:"Rules situations",vt_system:"Video Challenge system",vt_training:"Training",vt_slides:"Slides",vt_other:"Other videos"});
 Object.assign(T.fr,{vx_search_ph:"Rechercher des vidéos",vx_featured:"À la une",vx_watch:"Regarder",vx_open_sl:"Ouvrir",vx_topics:"Parcourir par sujet",vx_latest:"Dernières vidéos",vx_back:"Toutes les vidéos",vx_results:"Résultats",vt_rules:"Situations de jeu",vt_system:"Système Video Challenge",vt_training:"Formation",vt_slides:"Présentations",vt_other:"Autres vidéos"});
@@ -4620,12 +4636,13 @@ function buildDiag(){
   });
   return st;
 }
-var DG={lg:"Men",open:{}};
+var DG={lg:"Men",open:{},kp:null};
 function renderDiag(){
   var groups=document.getElementById("dg_groups"),list=document.getElementById("dg_list");
   if(!groups||!list)return;
   var st=buildDiag();var all=Object.keys(st).map(function(n){return st[n];});
   var last={};(REPORTS||[]).forEach(function(r){var n=r.host_team;if(!n)return;var d=(r.match_date||(""+(r.created_at||"")).slice(0,10));if(d&&(!last[n]||d>last[n]))last[n]=d;});
+  var fmt=function(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?m[3]+"/"+m[2]:"";};
   var openOf=function(n){var x=ISSUE_STATUS&&ISSUE_STATUS[n];return x?(x.open_count||0):0;};
   var attn=function(s){return openOf(s.name)>0||s.withp>=DIAG_ALERT;};
   /* 28/11/2026: le due caselle laterali contano solo le squadre con almeno un rapporto inviato:
@@ -4636,14 +4653,34 @@ function renderDiag(){
   var totRep=all.reduce(function(a,s){return a+(s.reports||0);},0);
   var ofTxt='<em>'+t("dg_k_of").replace("{n}",withRep.length)+'</em>';
   var kp=document.getElementById("dg_kpi");
-  if(kp)kp.innerHTML='<div class="dgx-k red"><small>'+t("dg_k_open")+'</small><b>'+(ISSUE_STATUS?nOpen:"–")+'</b>'+(ISSUE_STATUS?ofTxt:'')+'</div><div class="dgx-k"><small>'+t("dg_k_rep")+'</small><b>'+totRep+'</b></div><div class="dgx-k green"><small>'+t("dg_k_clean")+'</small><b>'+(ISSUE_STATUS?nClean:"–")+'</b>'+(ISSUE_STATUS?ofTxt:'')+'</div>';
+  /* 28/11/2026: tocco sulla casella rossa / verde = elenco delle squadre (Men e Women); tocco su una squadra = apre la sua scheda. */
+  var chev='<svg class="tapi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  var kbox=function(cls,key,val,kk){return '<div class="dgx-k '+cls+(ISSUE_STATUS?' tap':'')+(DG.kp===kk?' sel':'')+'"'+(ISSUE_STATUS?' role="button" tabindex="0" aria-expanded="'+(DG.kp===kk)+'" data-kp="'+kk+'"':'')+'>'+(ISSUE_STATUS?chev:'')+'<small>'+t(key)+'</small><b>'+val+'</b>'+(ISSUE_STATUS?ofTxt:'')+'</div>';};
+  if(kp)kp.innerHTML=kbox('red',"dg_k_open",ISSUE_STATUS?nOpen:"–","open")+'<div class="dgx-k"><small>'+t("dg_k_rep")+'</small><b>'+totRep+'</b></div>'+kbox('green',"dg_k_clean",ISSUE_STATUS?nClean:"–","clean");
+  var kl=document.getElementById("dg_kplist");
+  if(kl){
+    if(!ISSUE_STATUS||!DG.kp)kl.innerHTML="";
+    else{
+      var isO=DG.kp==="open";
+      var arr=withRep.filter(function(s){return (openOf(s.name)>0)===isO;}).sort(function(a,b){return (openOf(b.name)-openOf(a.name))||(b.reports-a.reports)||a.name.localeCompare(b.name);});
+      var lgT=function(l){return t(l==="Women"?"dg_lg_w":"dg_lg_m");};
+      kl.innerHTML='<div class="dgx-kl '+(isO?'red':'green')+'"><h4>'+t(isO?"dg_k_open":"dg_k_clean")+' <span class="tg '+(isO?'r':'g')+'">'+arr.length+'</span><button type="button" data-kpx="1" aria-label="'+esc(t("dg_close"))+'">&times;</button></h4>'+
+        (arr.length?arr.map(function(s){var o=openOf(s.name),x=ISSUE_STATUS[s.name]||{};
+          var info=s.reports+" "+t("dg_reports")+(last[s.name]?" · "+t("dg_last").replace("{d}",fmt(last[s.name])):"")+(!isO&&x.total_count?" · "+t("dg_k_solved").replace("{n}",x.total_count):"");
+          return '<div class="it" data-kt="'+esc(s.name)+'" data-kl="'+esc(s.league)+'"><i class="dgdot '+(isO?'open':'ok')+'"></i><b>'+esc(s.name)+'<small>'+esc(info)+'</small></b><span class="tg">'+lgT(s.league)+'</span>'+(isO?'<span class="tg r">'+(o===1?t("dg_k_open1"):t("dg_k_openn").replace("{n}",o))+'</span>':'')+'</div>';}).join("")
+        :'<div class="empty">'+t(isO?"dg_k_none_open":"dg_k_none_clean")+'</div>')+'</div>';
+      var cx=kl.querySelector("[data-kpx]");if(cx)cx.addEventListener("click",function(){DG.kp=null;renderDiag();});
+      kl.querySelectorAll("[data-kt]").forEach(function(el){el.addEventListener("click",function(){var n=el.getAttribute("data-kt");DG.lg=el.getAttribute("data-kl")||DG.lg;DG.open[n]=true;renderDiag();
+        var row=Array.prototype.find.call(document.querySelectorAll("#dg_list .dgx-row"),function(r){return r.getAttribute("data-tm")===n;});if(row)row.scrollIntoView({behavior:"smooth",block:"center"});});});
+    }
+  }
+  if(kp)kp.querySelectorAll("[data-kp]").forEach(function(el){var f=function(){var k=el.getAttribute("data-kp");DG.kp=(DG.kp===k)?null:k;renderDiag();};el.addEventListener("click",f);el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}});});
   /* 28/11/2026: rapporti e stato dei problemi riletti all'apertura e ogni minuto con Diagnostics aperta:
    un problema riaperto da un nuovo rapporto compare subito nei contatori. */
 async function dgRefresh(){try{await loadReports();await loadIssueStatus();}catch(_){}renderDiag();}
 setInterval(function(){var pg=document.querySelector('.page[data-page="diag"]');if(pg&&pg.classList.contains('active')&&!document.hidden)dgRefresh();},60000);
 document.querySelectorAll("#dg_seg button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lg")===DG.lg);});
   var adm=(typeof ADMIN_PW!=="undefined"&&ADMIN_PW);
-  var fmt=function(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?m[3]+"/"+m[2]:"";};
   function row(s){
     var on=attn(s),op=openOf(s.name);
     var sub=s.reports+" "+t("dg_reports")+(last[s.name]?" · "+t("dg_last").replace("{d}",fmt(last[s.name])):"");
