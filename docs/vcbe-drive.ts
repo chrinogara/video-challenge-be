@@ -494,7 +494,8 @@ Deno.serve(async (req) => {
     for (const m of ms || []) {
       const v = splitVenue(m.venue || ""); const key = m.match_code + "|" + m.match_date; let e = exm[key] || null;
       const auto = m.match_date >= AUTO;
-      if (auto && home && (!e || e.km == null || e.home_label !== home.label) && Date.now() - t0 < 25000) {
+      const calcKey = home ? home.label + " | shortest" : ""; // se cambia la casa o il metodo, si ricalcola
+      if (auto && home && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
         const g = v.address ? await geocode(sb, [cleanAddr(v.address) + ", Belgium", (v.name ? v.name + ", " : "") + v.city + ", Belgium"]) : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null);
         if (g) {
           let km1 = 0;
@@ -502,7 +503,7 @@ Deno.serve(async (req) => {
           if (!km1) { try { const rs = await osrm([{ lat: home.lat, lng: home.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
           if (km1) {
             const km = Math.round(km1 * 2);
-            const row = { referee_id: me.id, match_code: m.match_code, match_date: m.match_date, manual: false, km, rate: RATE, km_amount: r2(km * RATE), per_diem: PD, home_label: home.label, departure: home.label, updated_at: new Date().toISOString(), paid: e?.paid || false, paid_at: e?.paid_at || null };
+            const row = { referee_id: me.id, match_code: m.match_code, match_date: m.match_date, manual: false, km, rate: RATE, km_amount: r2(km * RATE), per_diem: PD, home_label: calcKey, departure: home.label, updated_at: new Date().toISOString(), paid: e?.paid || false, paid_at: e?.paid_at || null };
             await sb.from("vcbe_drive_expenses").upsert(row, { onConflict: "referee_id,match_code,match_date" });
             e = { ...(e || {}), ...row };
           }
