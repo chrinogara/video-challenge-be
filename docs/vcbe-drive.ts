@@ -490,13 +490,19 @@ Deno.serve(async (req) => {
     const { data: ex } = await sb.from("vcbe_drive_expenses").select("*").eq("referee_id", me.id);
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const exm: Record<string, any> = {}; for (const e of ex || []) exm[e.match_code + "|" + e.match_date] = e;
+    const { data: lv } = await sb.from("vcbe_venues").select("team,lat,lng").not("lat", "is", null);
+    const STOP = new Set(["volley", "volleybal", "volleyball", "vbc", "vc", "vt", "club", "dames", "heren"]);
+    const words = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w));
+    const venueByTeam = (t: string) => { const a = words(t); if (!a.length) return null; let best: any = null, sc = 0; for (const v of lv || []) { const b = words(v.team); const n = a.filter(w => b.includes(w)).length; if (n > sc) { sc = n; best = v; } } return best; };
     const t0 = Date.now(); const out: any[] = [];
     for (const m of ms || []) {
       const v = splitVenue(m.venue || ""); const key = m.match_code + "|" + m.match_date; let e = exm[key] || null;
       const auto = m.match_date >= AUTO;
       const calcKey = home ? home.label + " | shortest" : ""; // se cambia la casa o il metodo, si ricalcola
       if (auto && home && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
-        const g = v.address ? await geocode(sb, [cleanAddr(v.address) + ", Belgium", (v.name ? v.name + ", " : "") + v.city + ", Belgium"]) : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null);
+        const qs = [v.address ? cleanAddr(v.address) + ", Belgium" : "", v.name && v.city ? v.name + ", " + v.city + ", Belgium" : "", v.city ? v.city + ", Belgium" : ""].filter(Boolean);
+        let g = qs.length ? await geocode(sb, qs.slice(0, 2)) : null;
+        if (!g) { const vt = venueByTeam(m.home_team); g = vt ? { lat: vt.lat, lng: vt.lng } : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null); }
         if (g) {
           let km1 = 0;
           try { const rs = await valhalla([{ lat: home.lat, lng: home.lng }, g], { shortest: true }, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
