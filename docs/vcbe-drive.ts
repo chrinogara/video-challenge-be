@@ -13,6 +13,8 @@
 //   reverse {lat, lng} → {label} (Photon), chat_convs / chat_list {conv: "all" | referee_id, before?} / chat_send {conv, kind text|photo|audio, body?, file_base64?, content_type?, duration?}
 //   Tabelle vcbe_drive_home, vcbe_drive_live, vcbe_drive_messages, vcbe_poi_cache; bucket privato vcbe-drive-chat. Migration vcbe_drive_home_live_chat_20261110.
 // Azioni admin (password): adm_list, adm_set {referee_id, code?, active?}, adm_unlock {referee_id}, adm_generate_missing,
+// v5 (29/11/2026, richiesta utente): exp_list / exp_set {match_code, match_date, paid?, manual?, departure?, km?, km_amount?, per_diem?} = note spese (tabella vcbe_drive_expenses,
+//   impostazioni exp_rate 0.47 €/km, exp_per_diem 96 €, exp_auto_from 2026-11-29 in vcbe_drive_settings; gare precedenti inserite a mano). Migration vcbe_drive_expenses_20261129.
 //   adm_settings {...}, adm_email_code {referee_id}, adm_signout {referee_id}, adm_geocode_venues {force?}, adm_dismiss_request {referee_id}
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -457,6 +459,61 @@ Deno.serve(async (req) => {
     }
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     return json({ ok: true, id: me.id, name: me.name, matches: out, home: home || null, settings: { session_days: S.session_days } });
+  }
+
+
+  // ===== Note spese (29/11/2026, richiesta utente): diaria fissa + rimborso km A/R da casa; gare prima di exp_auto_from inserite a mano =====
+  if (action === "exp_list" || action === "exp_set") {
+    const RATE = Number(S.exp_rate ?? 0.47), PD = Number(S.exp_per_diem ?? 96), AUTO = String(S.exp_auto_from || "2026-11-29");
+    const r2 = (x: number) => Math.round(x * 100) / 100;
+    const nowB = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).replace(",", "");
+    const played = (d: string, t: string) => { const hm = /^(\d{1,2})[:.h](\d{2})/.exec(t || ""); let end = d + " 23:59"; if (hm) { const mins = Number(hm[1]) * 60 + Number(hm[2]) + 150; end = mins >= 1440 ? d + " 23:59" : d + " " + String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0"); } return nowB >= end; };
+    if (action === "exp_set") {
+      const code = String(body.match_code || "").slice(0, 40), date = String(body.match_date || "");
+      if (!code || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ ok: false, error: "bad match" }, 400);
+      const { data: asg } = await sb.from("vcbe_assignments").select("match_code").eq("referee_id", me.id).eq("match_code", code).eq("match_date", date).limit(1);
+      if (!asg || !asg.length) return json({ ok: false, error: "not your match" }, 403);
+      const { data: cur } = await sb.from("vcbe_drive_expenses").select("*").eq("referee_id", me.id).eq("match_code", code).eq("match_date", date).maybeSingle();
+      const row: any = { referee_id: me.id, match_code: code, match_date: date, updated_at: new Date().toISOString() };
+      if (typeof body.paid === "boolean") { row.paid = body.paid; row.paid_at = body.paid ? (cur?.paid_at || new Date().toISOString()) : null; }
+      if (date < AUTO && body.manual) {
+        const n = (v: any) => { if (v === null || v === undefined || v === "") return null; const x = Number(String(v).replace(",", ".")); return Number.isFinite(x) && x >= 0 && x < 100000 ? r2(x) : null; };
+        row.manual = true; row.departure = String(body.departure || "").trim().slice(0, 120) || null;
+        row.km = n(body.km); row.km_amount = n(body.km_amount); row.per_diem = n(body.per_diem);
+      }
+      const { error } = await sb.from("vcbe_drive_expenses").upsert(row, { onConflict: "referee_id,match_code,match_date" });
+      if (error) return json({ ok: false, error: error.message }, 500);
+      return json({ ok: true });
+    }
+    const { data: ms } = await sb.from("vcbe_assignments").select("match_code,league,match_date,match_time,home_team,away_team,venue").eq("referee_id", me.id).order("match_date", { ascending: false }).order("match_time", { ascending: false }).limit(80);
+    const { data: ex } = await sb.from("vcbe_drive_expenses").select("*").eq("referee_id", me.id);
+    const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
+    const exm: Record<string, any> = {}; for (const e of ex || []) exm[e.match_code + "|" + e.match_date] = e;
+    const t0 = Date.now(); const out: any[] = [];
+    for (const m of ms || []) {
+      const v = splitVenue(m.venue || ""); const key = m.match_code + "|" + m.match_date; let e = exm[key] || null;
+      const auto = m.match_date >= AUTO;
+      if (auto && home && (!e || e.km == null || e.home_label !== home.label) && Date.now() - t0 < 25000) {
+        const g = v.address ? await geocode(sb, [cleanAddr(v.address) + ", Belgium", (v.name ? v.name + ", " : "") + v.city + ", Belgium"]) : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null);
+        if (g) {
+          let km1 = 0;
+          try { const rs = await valhalla([{ lat: home.lat, lng: home.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
+          if (!km1) { try { const rs = await osrm([{ lat: home.lat, lng: home.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
+          if (km1) {
+            const km = Math.round(km1 * 2);
+            const row = { referee_id: me.id, match_code: m.match_code, match_date: m.match_date, manual: false, km, rate: RATE, km_amount: r2(km * RATE), per_diem: PD, home_label: home.label, departure: home.label, updated_at: new Date().toISOString(), paid: e?.paid || false, paid_at: e?.paid_at || null };
+            await sb.from("vcbe_drive_expenses").upsert(row, { onConflict: "referee_id,match_code,match_date" });
+            e = { ...(e || {}), ...row };
+          }
+        }
+      }
+      const pl = played(m.match_date, m.match_time || "");
+      let total: number | null = null;
+      if (e && (e.km_amount != null || e.per_diem != null)) total = r2(Number(e.km_amount || 0) + Number(e.per_diem || 0));
+      out.push({ match_code: m.match_code, league: m.league, match_date: m.match_date, match_time: m.match_time, home_team: m.home_team, away_team: m.away_team, venue_name: v.name, venue_city: v.city,
+        auto, played: pl, manual: !auto, departure: e?.departure || null, km: e?.km ?? null, km_amount: e?.km_amount ?? null, per_diem: auto ? (e?.per_diem ?? PD) : (e?.per_diem ?? null), total, paid: !!e?.paid, paid_at: e?.paid_at || null, has_entry: !auto && !!e && (e.km_amount != null || e.per_diem != null) });
+    }
+    return json({ ok: true, rate: RATE, per_diem: PD, auto_from: AUTO, home: home || null, matches: out });
   }
 
   if (action === "venues") {
