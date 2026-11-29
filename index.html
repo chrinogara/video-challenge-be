@@ -2154,6 +2154,71 @@ body.vx-lock{overflow:hidden}
 .dvh-row .chev{width:18px;height:18px;color:#9FB3E0;flex:none}
 #dv_plans .dv-li{border:1px solid rgba(147,197,253,.22);border-radius:16px;background:rgba(23,52,111,.55);padding:11px 14px;color:#F1F5FF}
 #dv_plans .dv-li .tx i{color:#9FB3E0}
+/* Drive: scelta dopo l'accesso + note spese (29/11/2026, richiesta utente) */
+.dvm-q{font-family:var(--fd);font-size:19px;font-weight:800;color:#F1F5FF;margin:6px 2px 0}
+.dvm-big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;color:#15132B;border:0;border-radius:22px;padding:16px;box-shadow:0 10px 26px rgba(0,0,0,.3);cursor:pointer;font-family:var(--fb)}
+.dvm-big img{width:84px;height:84px;object-fit:contain;flex:none}
+.dvm-big .tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.dvm-big b{font-family:var(--fd);font-size:19px;font-weight:800;line-height:1.2}
+.dvm-big small{color:#55526E;font-size:13px;line-height:1.35;margin-top:3px}
+.dvm-big .chev{width:22px;height:22px;color:#9AA3BF;flex:none}
+.dvm-pill{display:inline-block;margin-top:7px;font-style:normal;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;background:#EAF7D2;color:#4D7C0F}
+.dvm-pill.b{background:#E0EAFF;color:#2F5BD3}
+.dvm-next{border-radius:18px;padding:12px 14px;background:rgba(23,52,111,.55);border:1px solid rgba(147,197,253,.22);font-size:13px;color:#C7D2FE}
+.dvm-next b{display:block;color:#fff;font-size:14.5px;margin-top:2px}
+.dvx-rates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dvx-rate{border-radius:16px;padding:12px;background:#fff;color:#15132B;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.dvx-rate small{display:block;font-size:11.5px;color:#55526E;font-weight:600}
+.dvx-rate b{display:block;font-family:var(--fd);font-size:24px;font-weight:800;margin-top:2px}
+.dvx-rate i{font-style:normal;font-size:11px;color:#55526E}
+.dvx-lab{font-size:13px;color:#C7D2FE;font-weight:600;margin:4px 2px -2px}
+.dvx-sel{position:relative;display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 12px;background:#0F1D45;border:1.5px solid #60A5FA;color:#F1F5FF}
+.dvx-sel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.dvx-sel .t{flex:1;min-width:0}.dvx-sel .t b{display:block;font-size:14px;line-height:1.3}.dvx-sel .t small{color:#9FB3E0;font-size:12px}
+.dvx-sel .ar{width:18px;height:18px;color:#93C5FD;flex:none}
+.dvx-d{flex:none;width:46px;height:46px;border-radius:12px;background:#0B1A3E;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff}
+.dvx-d b{font-family:var(--fd);font-size:18px}.dvx-d small{font-size:10px;font-weight:700;color:#60A5FA;margin-top:3px}
+.dvx-calc{border-radius:20px;background:#fff;color:#15132B;padding:14px 15px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.dvx-rt{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#55526E;padding-bottom:10px;border-bottom:1px dashed #D5DAE8;line-height:1.35}
+.dvx-rt svg{width:16px;height:16px;flex:none;margin-top:1px}.dvx-rt b{color:#15132B}
+.dvx-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1F7;font-size:14px}
+.dvx-ln span small{display:block;font-size:11.5px;color:#7A7895}
+.dvx-ln b{font-size:15.5px;white-space:nowrap}
+.dvx-tot{display:flex;justify-content:space-between;align-items:center;padding-top:11px}
+.dvx-tot span{font-weight:700;font-size:15px}.dvx-tot b{font-family:var(--fd);font-size:26px;font-weight:800;color:#2F6FE4}
+.dvx-calc .btn{margin-top:10px;width:100%}
+.dvx-calc .dv-note{color:#55526E;margin-top:8px}
+.dvx-h{font-family:var(--fd);font-size:19px;font-weight:800;color:#F1F5FF;margin:10px 2px 0}
+.dvx-sum{border-radius:20px;padding:14px;background:linear-gradient(160deg,rgba(47,111,228,.35),rgba(15,29,69,.9) 55%);border:1px solid rgba(147,197,253,.3);color:#F1F5FF}
+.dvx-sum .h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#C7D2FE;font-weight:600}
+.dvx-sum .big{font-family:var(--fd);font-size:30px;font-weight:800;color:#fff;margin:2px 0 8px}
+.dvx-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;display:flex}.dvx-bar i{display:block;background:#34D399}.dvx-bar u{display:block;background:#FBBF24}
+.dvx-k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.dvx-k3 div{border-radius:12px;background:rgba(11,26,62,.7);padding:8px 9px;min-width:0}.dvx-k3 small{display:block;font-size:11px;color:#9FB3E0}.dvx-k3 b{font-size:15.5px;white-space:nowrap}
+.dvx-k3 .g b{color:#34D399}.dvx-k3 .y b{color:#FBBF24}
+.dvx-seg{display:flex;gap:6px}.dvx-seg button{flex:1;text-align:center;font-size:12.5px;font-weight:700;padding:8px 0;border-radius:99px;border:1px solid rgba(147,197,253,.3);background:transparent;color:#C7D2FE;cursor:pointer;font-family:var(--fb)}
+.dvx-seg button.on{background:#3B82F6;border-color:#3B82F6;color:#fff}
+.dvx-list{display:flex;flex-direction:column;gap:8px}
+.dvx-row{display:flex;align-items:center;gap:10px;border-radius:16px;padding:9px 11px;background:rgba(23,52,111,.55);border:1px solid rgba(147,197,253,.22);color:#F1F5FF}
+.dvx-row .t{flex:1;min-width:0;cursor:pointer}.dvx-row .t b{display:block;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dvx-row .t small{color:#9FB3E0;font-size:11.5px}
+.dvx-row .am{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.dvx-row .am b{font-size:14.5px;white-space:nowrap}
+.dvx-tg{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:transparent;cursor:pointer;font-family:var(--fb);white-space:nowrap}
+.dvx-tg.p{background:rgba(52,211,153,.18);color:#34D399;border:1px solid rgba(52,211,153,.5)}
+.dvx-tg.n{background:rgba(251,191,36,.15);color:#FBBF24;border:1px solid rgba(251,191,36,.5)}
+.dvx-tg.u{background:rgba(147,197,253,.12);color:#9FB3E0;border:1px solid rgba(147,197,253,.3);cursor:default}
+.dvx-tg.e{background:#A3E635;color:#1A2E05;border:1px solid #A3E635}
+.dvx-nx{border-radius:18px;padding:12px 14px;background:rgba(23,52,111,.55);border:1px solid rgba(147,197,253,.22);font-size:13px;color:#C7D2FE}.dvx-nx b{display:block;color:#fff;font-size:14.5px;margin-top:2px}
+.dvx-fm{border-radius:20px;background:#fff;color:#15132B;padding:15px;box-shadow:0 10px 26px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.dvx-l{font-size:12.5px;font-weight:700;color:#55526E;display:block;margin-bottom:4px}
+.dvx-in{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid #D5DAE8;border-radius:12px;background:#fff;color:#15132B;padding:0 12px;font-size:16px;font-weight:600;font-family:var(--fb)}
+.dvx-in:focus{outline:none;border-color:#2F6FE4}
+#page-drive .dvx-fm input.dvx-in{background:#fff;color:#15132B;-webkit-text-fill-color:#15132B}
+.dvx-fi{display:flex;align-items:stretch}.dvx-fi .dvx-in{border-radius:12px 0 0 12px;border-right:0}.dvx-fi i{font-style:normal;display:flex;align-items:center;background:#F1F4FA;border:1.5px solid #D5DAE8;border-left:0;border-radius:0 12px 12px 0;padding:0 12px;font-weight:700;color:#55526E}
+.dvx-tw{display:flex;gap:8px}.dvx-tw button{flex:1;text-align:center;padding:11px;border-radius:12px;border:1.5px solid #D5DAE8;background:#fff;color:#15132B;font-weight:700;font-size:14px;cursor:pointer;font-family:var(--fb)}
+.dvx-tw button.on[data-p="1"]{background:#DCFCE7;border-color:#22C55E;color:#15803D}.dvx-tw button.on[data-p="0"]{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+.dvx .dv-note{color:#9FB3E0;font-size:12px;line-height:1.45;margin:0 2px}
+#dvx_body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dvx .dvx-calc .dv-note{color:#55526E;margin:8px 0 0}
 @media(min-width:760px){.dvh-when{font-size:32px}.dvh-q img{width:64px;height:64px}}
 </style>
 </head>
@@ -2457,6 +2522,39 @@ body.vx-lock{overflow:hidden}
                 <div id="dv_req_msg" role="status" style="font-size:13.5px;font-weight:600"></div>
               </div>
             </div>
+          </div>
+
+          <!-- choice after sign in (29/11/2026) -->
+          <div class="dv-view dvh" data-v="menu" hidden>
+            <div class="dvh-me"><span class="dv-av" id="dvm_av"></span><span class="dvh-who"><b id="dvm_name"></b><small id="dvm_homeline"></small></span><button type="button" class="btn ghost" onclick="dvLogout()" data-i18n="dv_signout">Sign out</button></div>
+            <div id="dvm_next"></div>
+            <h3 class="dvm-q" data-i18n="dvm_q">What do you want to do?</h3>
+            <button type="button" class="dvm-big" onclick="dvShow('home',true);dvRefreshMe()"><img src="icons/tab-drive.png?v=1" alt="" width="84" height="84" decoding="async"><span class="tx"><b data-i18n="dvh_plan">Plan my drive</b><small data-i18n="dvm_plan_s">Route, departure time and navigation to the venue</small><i class="dvm-pill" id="dvm_by" hidden></i></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" class="dvm-big" onclick="dvExpOpen()"><img src="icons/drv-expenses.png?v=1" alt="" width="84" height="84" decoding="async"><span class="tx"><b data-i18n="dvx_title">Expense notes</b><small data-i18n="dvm_exp_s">Per diem and mileage allowance for each of your matches</small><i class="dvm-pill b" id="dvm_rate">96 € + 0,47 €/km</i></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+
+          <!-- expense notes (29/11/2026) -->
+          <div class="dv-view dvx" data-v="exp" hidden>
+            <div class="dvx-rates">
+              <div class="dvx-rate"><small data-i18n="dvx_pd">Per diem · men &amp; women</small><b id="dvx_pd">96,00 €</b><i data-i18n="dvx_pd_s">fixed, every match</i></div>
+              <div class="dvx-rate"><small data-i18n="dvx_km">Mileage allowance</small><b id="dvx_rate">0,47 €</b><i data-i18n="dvx_km_s">per km, return trip</i></div>
+            </div>
+            <div id="dvx_body"><div class="card dv-note"><span class="dv-spin"></span><span data-i18n="dv_loading">Loading…</span></div></div>
+          </div>
+
+          <!-- expense note: manual entry for past matches -->
+          <div class="dv-view dvx" data-v="expedit" hidden>
+            <div class="dvx-nx" id="dvxe_match"></div>
+            <div class="dvx-fm">
+              <div><label class="dvx-l" for="dvxe_dep" data-i18n="dvx_dep">Departure</label><input id="dvxe_dep" class="dvx-in" type="text" maxlength="120" autocomplete="off"></div>
+              <div><label class="dvx-l" for="dvxe_km" data-i18n="dvx_km_tot">Total kilometres (return trip)</label><div class="dvx-fi"><input id="dvxe_km" class="dvx-in" type="text" inputmode="decimal" autocomplete="off" oninput="dvxeKm()"><i>km</i></div></div>
+              <div><label class="dvx-l" for="dvxe_kma" data-i18n="dvx_kma_rec">Mileage allowance received</label><div class="dvx-fi"><input id="dvxe_kma" class="dvx-in" type="text" inputmode="decimal" autocomplete="off" oninput="this.dataset.touched='1'"><i>€</i></div></div>
+              <div><label class="dvx-l" for="dvxe_pd" data-i18n="dvx_pd_rec">Per diem received</label><div class="dvx-fi"><input id="dvxe_pd" class="dvx-in" type="text" inputmode="decimal" autocomplete="off"><i>€</i></div></div>
+              <div><span class="dvx-l" data-i18n="dvx_status">Status</span><div class="dvx-tw" id="dvxe_paid"><button type="button" data-p="0" onclick="dvxePaid(false)" data-i18n="dvx_notpaid">Not paid</button><button type="button" data-p="1" onclick="dvxePaid(true)" data-i18n="dvx_paid">Paid ✓</button></div></div>
+            </div>
+            <div class="dv-err" id="dvxe_err" role="alert" hidden></div>
+            <button type="button" class="btn accent dv-big" id="dvxe_save" onclick="dvxeSave()" data-i18n="dvx_save">Save</button>
+            <p class="dv-note" data-i18n="dvx_manual_note">For matches already played the amounts are not recalculated: enter what you actually received.</p>
           </div>
 
           <!-- signed in -->
@@ -3387,6 +3485,10 @@ Object.assign(T.nl,{"mbook": "Documenten", "bk_home_d": "Officiële reglementen,
 Object.assign(T.en,{"dvh_next": "Your next match", "dvh_by": "Be at the venue by ", "dvh_plan": "Plan my drive", "dvh_now": "Leave now", "dvh_q_home": "Drive home", "dvh_q_refs": "Referees on the road", "dvh_other": "My other matches", "dvh_trips": "Planned trips"});
 Object.assign(T.fr,{"dvh_next": "Votre prochain match", "dvh_by": "À la salle à ", "dvh_plan": "Planifier mon trajet", "dvh_now": "Partir maintenant", "dvh_q_home": "Rentrer à la maison", "dvh_q_refs": "Arbitres sur la route", "dvh_other": "Mes autres matchs", "dvh_trips": "Trajets prévus"});
 Object.assign(T.nl,{"dvh_next": "Je volgende wedstrijd", "dvh_by": "In de sporthal om ", "dvh_plan": "Mijn rit plannen", "dvh_now": "Nu vertrekken", "dvh_q_home": "Naar huis", "dvh_q_refs": "Scheidsrechters onderweg", "dvh_other": "Mijn andere wedstrijden", "dvh_trips": "Geplande ritten"});
+/* Drive: scelta + note spese (29/11/2026) */
+Object.assign(T.en,{"dvm_q": "What do you want to do?", "dvm_plan_s": "Route, departure time and navigation to the venue", "dvm_exp_s": "Per diem and mileage allowance for each of your matches", "dv_t_menu": "Drive", "dv_s_menu": "Your next match, the drive and your expense notes.", "dv_t_exp": "Expense notes", "dv_s_exp": "Per diem and mileage allowance for your matches.", "dv_t_expedit": "Edit expense note", "dv_s_expedit": "Match already played: enter the amounts you received.", "dvx_title": "Expense notes", "dvx_pd": "Per diem · men & women", "dvx_pd_s": "fixed, every match", "dvx_km": "Mileage allowance", "dvx_km_s": "per km, return trip", "dvx_choose": "Choose your match", "dvx_from": "From <b>{a}</b> (home) to <b>{b}</b> and back", "dvx_km_tot": "Total kilometres (return trip)", "dvx_km_tl": "Total kilometres", "dvx_km_x2": "{n} km × 2 (return trip)", "dvx_kma": "Mileage allowance", "dvx_kma_x": "{n} km × {r}", "dvx_pdl": "Per diem", "dvx_fixed": "fixed", "dvx_total": "Total", "dvx_total_est": "Total (estimate)", "dvx_vanote": "Distance calculated by car from your home address. Enter the same values in your VolleyAdmin expense note.", "dvx_upc_note": "Match not played yet: it is added to your season total once it is over.", "dvx_nohome": "Set your home address to calculate the kilometres.", "dvx_sethome": "Set home address", "dvx_nokm": "The distance could not be calculated yet. Try again in a moment.", "dvx_retry": "Try again", "dvx_season": "My season so far", "dvx_played_tot": "Total of matches played", "dvx_n": "{n} matches", "dvx_n1": "1 match", "dvx_kmk": "Km", "dvx_paidk": "Paid", "dvx_topay": "To be paid", "dvx_all": "All", "dvx_f_np": "Not paid", "dvx_f_p": "Paid", "dvx_paid": "Paid ✓", "dvx_notpaid": "Not paid", "dvx_upcoming": "Upcoming", "dvx_enter": "✎ Enter amounts", "dvx_manual": "✎ manual", "dvx_list_note": "New matches are calculated automatically. Past matches: ✎ entered by you, as actually paid. Tap the label to mark a match as paid or not paid.", "dvx_none": "No matches found in your designations.", "dvx_empty_f": "No matches in this list.", "dvx_entered": "entered by you", "dvx_edit": "Edit amounts", "dvx_enter_b": "Enter the amounts you received", "dvx_manual_s": "Match played before {d}: the amounts are not recalculated, enter what you actually received.", "dvx_dep": "Departure", "dvx_kma_rec": "Mileage allowance received", "dvx_pd_rec": "Per diem received", "dvx_status": "Status", "dvx_save": "Save", "dvx_manual_note": "For matches already played the amounts are not recalculated: enter what you actually received.", "dvx_e_empty": "Enter at least one amount.", "dvx_saved": "Saved", "dvx_err": "Could not save. Try again."});
+Object.assign(T.fr,{"dvm_q": "Que voulez-vous faire ?", "dvm_plan_s": "Itinéraire, heure de départ et navigation vers la salle", "dvm_exp_s": "Indemnité de match et frais kilométriques pour chacun de vos matchs", "dv_t_menu": "Drive", "dv_s_menu": "Votre prochain match, le trajet et vos notes de frais.", "dv_t_exp": "Notes de frais", "dv_s_exp": "Indemnité de match et frais kilométriques de vos matchs.", "dv_t_expedit": "Modifier la note de frais", "dv_s_expedit": "Match déjà joué : indiquez les montants reçus.", "dvx_title": "Notes de frais", "dvx_pd": "Indemnité · hommes et dames", "dvx_pd_s": "fixe, chaque match", "dvx_km": "Frais kilométriques", "dvx_km_s": "par km, aller-retour", "dvx_choose": "Choisissez votre match", "dvx_from": "De <b>{a}</b> (domicile) à <b>{b}</b>, aller-retour", "dvx_km_tot": "Kilomètres au total (aller-retour)", "dvx_km_tl": "Kilomètres au total", "dvx_km_x2": "{n} km × 2 (aller-retour)", "dvx_kma": "Frais kilométriques", "dvx_kma_x": "{n} km × {r}", "dvx_pdl": "Indemnité de match", "dvx_fixed": "fixe", "dvx_total": "Total", "dvx_total_est": "Total (estimation)", "dvx_vanote": "Distance calculée en voiture depuis votre domicile. Indiquez les mêmes valeurs dans votre note de frais VolleyAdmin.", "dvx_upc_note": "Match pas encore joué : il s'ajoute au total de la saison une fois terminé.", "dvx_nohome": "Indiquez l'adresse de votre domicile pour calculer les kilomètres.", "dvx_sethome": "Indiquer le domicile", "dvx_nokm": "La distance n'a pas encore pu être calculée. Réessayez dans un instant.", "dvx_retry": "Réessayer", "dvx_season": "Ma saison jusqu'ici", "dvx_played_tot": "Total des matchs joués", "dvx_n": "{n} matchs", "dvx_n1": "1 match", "dvx_kmk": "Km", "dvx_paidk": "Payé", "dvx_topay": "À payer", "dvx_all": "Tous", "dvx_f_np": "Non payés", "dvx_f_p": "Payés", "dvx_paid": "Payé ✓", "dvx_notpaid": "Non payé", "dvx_upcoming": "À venir", "dvx_enter": "✎ Saisir les montants", "dvx_manual": "✎ manuel", "dvx_list_note": "Les nouveaux matchs sont calculés automatiquement. Matchs passés : ✎ saisis par vous, comme réellement payés. Touchez l'étiquette pour indiquer si un match est payé ou non.", "dvx_none": "Aucun match trouvé dans vos désignations.", "dvx_empty_f": "Aucun match dans cette liste.", "dvx_entered": "saisi par vous", "dvx_edit": "Modifier les montants", "dvx_enter_b": "Saisir les montants reçus", "dvx_manual_s": "Match joué avant le {d} : les montants ne sont pas recalculés, indiquez ce que vous avez réellement reçu.", "dvx_dep": "Départ", "dvx_kma_rec": "Frais kilométriques reçus", "dvx_pd_rec": "Indemnité reçue", "dvx_status": "Statut", "dvx_save": "Enregistrer", "dvx_manual_note": "Pour les matchs déjà joués, les montants ne sont pas recalculés : indiquez ce que vous avez réellement reçu.", "dvx_e_empty": "Indiquez au moins un montant.", "dvx_saved": "Enregistré", "dvx_err": "Enregistrement impossible. Réessayez."});
+Object.assign(T.nl,{"dvm_q": "Wat wil je doen?", "dvm_plan_s": "Route, vertrekuur en navigatie naar de sporthal", "dvm_exp_s": "Matchvergoeding en kilometervergoeding voor elke wedstrijd", "dv_t_menu": "Drive", "dv_s_menu": "Je volgende wedstrijd, de rit en je onkostennota's.", "dv_t_exp": "Onkostennota's", "dv_s_exp": "Matchvergoeding en kilometervergoeding van je wedstrijden.", "dv_t_expedit": "Onkostennota wijzigen", "dv_s_expedit": "Wedstrijd al gespeeld: vul de ontvangen bedragen in.", "dvx_title": "Onkostennota's", "dvx_pd": "Matchvergoeding · heren en dames", "dvx_pd_s": "vast, elke wedstrijd", "dvx_km": "Kilometervergoeding", "dvx_km_s": "per km, heen en terug", "dvx_choose": "Kies je wedstrijd", "dvx_from": "Van <b>{a}</b> (thuis) naar <b>{b}</b> en terug", "dvx_km_tot": "Totaal kilometers (heen en terug)", "dvx_km_tl": "Totaal kilometers", "dvx_km_x2": "{n} km × 2 (heen en terug)", "dvx_kma": "Kilometervergoeding", "dvx_kma_x": "{n} km × {r}", "dvx_pdl": "Matchvergoeding", "dvx_fixed": "vast", "dvx_total": "Totaal", "dvx_total_est": "Totaal (schatting)", "dvx_vanote": "Afstand met de auto berekend vanaf je thuisadres. Vul dezelfde waarden in je onkostennota in VolleyAdmin in.", "dvx_upc_note": "Wedstrijd nog niet gespeeld: telt mee in je seizoenstotaal zodra ze voorbij is.", "dvx_nohome": "Stel je thuisadres in om de kilometers te berekenen.", "dvx_sethome": "Thuisadres instellen", "dvx_nokm": "De afstand kon nog niet berekend worden. Probeer het zo meteen opnieuw.", "dvx_retry": "Opnieuw proberen", "dvx_season": "Mijn seizoen tot nu", "dvx_played_tot": "Totaal gespeelde wedstrijden", "dvx_n": "{n} wedstrijden", "dvx_n1": "1 wedstrijd", "dvx_kmk": "Km", "dvx_paidk": "Betaald", "dvx_topay": "Te betalen", "dvx_all": "Alle", "dvx_f_np": "Niet betaald", "dvx_f_p": "Betaald", "dvx_paid": "Betaald ✓", "dvx_notpaid": "Niet betaald", "dvx_upcoming": "Gepland", "dvx_enter": "✎ Bedragen invullen", "dvx_manual": "✎ manueel", "dvx_list_note": "Nieuwe wedstrijden worden automatisch berekend. Vorige wedstrijden: ✎ door jou ingevuld, zoals echt betaald. Tik op het label om een wedstrijd als betaald of niet betaald te markeren.", "dvx_none": "Geen wedstrijden gevonden in je aanduidingen.", "dvx_empty_f": "Geen wedstrijden in deze lijst.", "dvx_entered": "door jou ingevuld", "dvx_edit": "Bedragen wijzigen", "dvx_enter_b": "Ontvangen bedragen invullen", "dvx_manual_s": "Wedstrijd gespeeld vóór {d}: de bedragen worden niet herberekend, vul in wat je echt ontvangen hebt.", "dvx_dep": "Vertrekplaats", "dvx_kma_rec": "Ontvangen kilometervergoeding", "dvx_pd_rec": "Ontvangen matchvergoeding", "dvx_status": "Status", "dvx_save": "Opslaan", "dvx_manual_note": "Voor gespeelde wedstrijden worden de bedragen niet herberekend: vul in wat je echt ontvangen hebt.", "dvx_e_empty": "Vul minstens één bedrag in.", "dvx_saved": "Opgeslagen", "dvx_err": "Opslaan mislukt. Probeer opnieuw."});
 Object.assign(T.en,{"dg_lg_m": "Men", "dg_lg_w": "Women", "dg_close": "Close", "dg_k_solved": "{n} solved", "dg_k_open1": "1 open", "dg_k_openn": "{n} open", "dg_k_none_open": "No team has an open problem.", "dg_k_none_clean": "No team without open problems yet."});
 Object.assign(T.en,{"dg_k_of": "of {n} teams with reports", "dg_k_open": "Teams with open problems", "dg_k_rep": "Reports", "dg_k_clean": "Teams without open problems", "dg_attn": "Needs attention", "dg_seen": "Issues reported", "dg_good": "All good", "dg_iss_n": "{n} issues", "dg_iss_1": "1 issue", "dg_last": "last {d}", "dg_noiss": "No issues", "dg_st_open": "Problem still open", "dg_st_ok": "No open problem"});
 Object.assign(T.fr,{"dg_lg_m": "Hommes", "dg_lg_w": "Dames", "dg_close": "Fermer", "dg_k_solved": "{n} résolus", "dg_k_open1": "1 ouvert", "dg_k_openn": "{n} ouverts", "dg_k_none_open": "Aucune équipe n'a de problème ouvert.", "dg_k_none_clean": "Aucune équipe sans problème ouvert pour l'instant."});
@@ -4880,7 +4982,7 @@ function dvShow(v,push){
   try{window.scrollTo(0,0);}catch(e){}
   if(v==="routes")setTimeout(function(){if(DV.rmap)DV.rmap.invalidateSize();},60);
 }
-function dvBack(){if(DV.stack.length){var v=DV.stack.pop();dvShow(v,"keep");return;}go("home");}
+function dvBack(){if(DV.stack.length){var v=DV.stack.pop();dvShow(v,"keep");return;}if(DV.token&&["home","exp","expedit","venues","arrived"].indexOf(DV.view)>=0){dvShow("menu");return;}go("home");}
 async function dvOpen(){
   dvFillNames();
   if(DV.view==="loading"||DV.view==="login"||!DV.token){
@@ -4888,11 +4990,137 @@ async function dvOpen(){
     if(!t){dvShow("login");return;}
     DV.token=t;dvShow("loading");
     var j=await dvCall("me");
-    if(j&&j.ok){DV.name=j.name;DV.myId=j.id;DV.home=j.home||null;DV.matches=j.matches||[];dvRenderHome();dvShow("home");dvFixCoords();dvUnreadPoll();}
+    if(j&&j.ok){DV.name=j.name;DV.myId=j.id;DV.home=j.home||null;DV.matches=j.matches||[];dvRenderHome();if(DV.view==="loading")dvShow("menu");dvFixCoords();dvUnreadPoll();}
     else dvShow("login");
-  }else if(DV.view==="home"){dvRefreshMe();}
+  }else if(DV.view==="home"||DV.view==="menu"){dvRefreshMe();}else if(DV.view==="exp"){dvExpLoad();}
 }
 async function dvRefreshMe(){var j=await dvCall("me");if(j&&j.ok){DV.name=j.name;DV.myId=j.id;DV.home=j.home||null;DV.matches=j.matches||[];dvRenderHome();dvFixCoords();dvUnreadPoll();}}
+/* ---------- choice after sign in + expense notes (29/11/2026, richiesta utente) ---------- */
+function dvRenderMenu(){
+  if(!dvGet("dvm_av"))return;
+  dvGet("dvm_av").textContent=dvInitials(DV.name);dvGet("dvm_name").textContent=DV.name||"";
+  var hl=dvGet("dvm_homeline");if(hl)hl.innerHTML=DV.home?(dvIcon("home")+'<span>'+esc(DV.home.label)+'</span> <button type="button" class="dvh-chg" onclick="dvHomeEdit()">'+esc(dvT("dv_home_chg"))+'</button>'):esc(dvT("dv_signed"));
+  var m=(DV.matches||[])[0],nx=dvGet("dvm_next"),by=dvGet("dvm_by");
+  if(m){var venue=dvTitle(m.venue_name||m.venue_city||"");
+    nx.innerHTML='<div class="dvm-next">'+esc(dvT("dvh_next"))+' · '+esc(m.match_code)+'<b>'+esc(dvDay(m.match_date))+' · '+esc(m.match_time||"")+(venue?' · '+esc(venue):'')+'</b></div>';
+    by.hidden=false;by.textContent=dvT("dvh_by")+dvHM(dvRecArrive(m));}
+  else{nx.innerHTML="";by.hidden=true;}
+  var rr=dvGet("dvm_rate");if(rr&&DVX.rate!=null)rr.textContent=dvxNum(DVX.per_diem,0)+" € + "+dvxNum(DVX.rate,2)+" €/km";
+}
+var DVX={data:null,sel:null,filter:"all",edit:null,rate:null,per_diem:null,loading:false};
+function dvxNum(n,d){d=d==null?2:d;var x=Number(n||0);var s0=x.toFixed(d).split(".");s0[0]=s0[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return s0.join(",");}
+function dvxEur(n){return dvxNum(n,2)+" €";}
+function dvxKm(n){var x=Number(n||0);return (Math.round(x*10)/10).toString().replace(".",",")+" km";}
+function dvxParse(v){v=String(v||"").trim().replace(/\s/g,"").replace(/€|km/gi,"");if(!v)return null;if(v.indexOf(",")>=0)v=v.replace(/\./g,"").replace(",",".");var x=Number(v);return isFinite(x)&&x>=0?Math.round(x*100)/100:NaN;}
+function dvxKey(m){return m.match_code+"|"+m.match_date;}
+async function dvExpOpen(){dvShow("exp",true);await dvExpLoad();}
+async function dvExpLoad(){
+  if(DVX.loading)return;DVX.loading=true;
+  if(!DVX.data)dvGet("dvx_body").innerHTML='<div class="card dv-note"><span class="dv-spin"></span><span>'+esc(dvT("dv_loading"))+'</span></div>';
+  try{var j=await dvCall("exp_list");
+    if(j&&j.ok){DVX.data=j;DVX.rate=j.rate;DVX.per_diem=j.per_diem;if(j.home)DV.home=j.home;
+      if(!DVX.sel||!j.matches.some(function(m){return dvxKey(m)===DVX.sel;})){
+        var up=j.matches.filter(function(m){return !m.played;});var first=up.length?up[up.length-1]:j.matches[0];DVX.sel=first?dvxKey(first):null;}
+      dvxRender();dvRenderMenu();}
+    else if(!DVX.data)dvGet("dvx_body").innerHTML='<div class="card dv-note">'+esc(dvT("dv_e_net"))+'</div>';
+  }catch(e){if(!DVX.data)dvGet("dvx_body").innerHTML='<div class="card dv-note">'+esc(dvT("dv_e_net"))+'</div>';}
+  DVX.loading=false;
+}
+function dvxCalcCard(m){
+  var venue=dvTitle(m.venue_city||m.venue_name||"");
+  if(m.auto){
+    if(!DV.home)return '<div class="dvx-calc"><p class="dv-note">'+esc(dvT("dvx_nohome"))+'</p><button type="button" class="btn" onclick="dvHomeEdit()">'+esc(dvT("dvx_sethome"))+'</button></div>';
+    if(m.km==null)return '<div class="dvx-calc"><p class="dv-note">'+esc(dvT("dvx_nokm"))+'</p><button type="button" class="btn ghost" onclick="dvExpLoad()">'+esc(dvT("dvx_retry"))+'</button></div>';
+    var home=String(DV.home.label||"").split(",").slice(-1)[0].replace(/\d{4}/,"").trim()||DV.home.label;
+    var r=DVX.rate,tot=Number(m.km_amount||0)+Number(m.per_diem||0);
+    return '<div class="dvx-calc"><div class="dvx-rt">'+dvIcon("home")+'<span>'+dvT("dvx_from",{a:esc(home),b:esc(venue)})+'</span></div>'+
+      '<div class="dvx-ln"><span>'+esc(dvT("dvx_km_tl"))+'<small>'+esc(dvT("dvx_km_x2",{n:dvxNum(m.km/2,1).replace(/,0$/,"")}))+'</small></span><b>'+esc(dvxKm(m.km))+'</b></div>'+
+      '<div class="dvx-ln"><span>'+esc(dvT("dvx_kma"))+'<small>'+esc(dvT("dvx_kma_x",{n:Math.round(m.km),r:dvxEur(r)}))+'</small></span><b>'+esc(dvxEur(m.km_amount))+'</b></div>'+
+      '<div class="dvx-ln"><span>'+esc(dvT("dvx_pdl"))+'<small>'+esc(dvT("dvx_fixed"))+'</small></span><b>'+esc(dvxEur(m.per_diem))+'</b></div>'+
+      '<div class="dvx-tot"><span>'+esc(dvT(m.played?"dvx_total":"dvx_total_est"))+'</span><b>'+esc(dvxEur(tot))+'</b></div>'+
+      (m.played?'':'<p class="dv-note">'+esc(dvT("dvx_upc_note"))+'</p>')+'</div>';
+  }
+  var idx=DVX.data.matches.indexOf(m);
+  var head='<p class="dv-note">'+esc(dvT("dvx_manual_s",{d:dvxDate(DVX.data.auto_from)}))+'</p>';
+  if(!m.has_entry)return '<div class="dvx-calc">'+head+'<button type="button" class="btn accent" onclick="dvxEdit('+idx+')">'+esc(dvT("dvx_enter_b"))+'</button></div>';
+  return '<div class="dvx-calc">'+(m.departure?'<div class="dvx-rt">'+dvIcon("home")+'<span>'+dvT("dvx_from",{a:esc(m.departure),b:esc(venue)})+'</span></div>':'')+
+    (m.km!=null?'<div class="dvx-ln"><span>'+esc(dvT("dvx_km_tl"))+'<small>'+esc(dvT("dvx_entered"))+'</small></span><b>'+esc(dvxKm(m.km))+'</b></div>':'')+
+    '<div class="dvx-ln"><span>'+esc(dvT("dvx_kma"))+'<small>'+esc(dvT("dvx_entered"))+'</small></span><b>'+esc(dvxEur(m.km_amount))+'</b></div>'+
+    '<div class="dvx-ln"><span>'+esc(dvT("dvx_pdl"))+'<small>'+esc(dvT("dvx_entered"))+'</small></span><b>'+esc(dvxEur(m.per_diem))+'</b></div>'+
+    '<div class="dvx-tot"><span>'+esc(dvT("dvx_total"))+'</span><b>'+esc(dvxEur(m.total))+'</b></div>'+
+    '<button type="button" class="btn ghost" onclick="dvxEdit('+idx+')">'+esc(dvT("dvx_edit"))+'</button></div>';
+}
+function dvxDate(d){try{return new Intl.DateTimeFormat(dvLoc(),{day:"numeric",month:"long",year:"numeric"}).format(dvAt(d,"12:00"));}catch(e){return d;}}
+function dvxTag(m,i){
+  if(!m.played)return '<span class="dvx-tg u">'+esc(dvT("dvx_upcoming"))+'</span>';
+  if(m.manual&&!m.has_entry)return '<button type="button" class="dvx-tg e" onclick="dvxEdit('+i+')">'+esc(dvT("dvx_enter"))+'</button>';
+  return '<button type="button" class="dvx-tg '+(m.paid?'p':'n')+'" onclick="dvxTogglePaid('+i+')">'+esc(dvT(m.paid?"dvx_paid":"dvx_notpaid"))+'</button>';
+}
+function dvxRender(){
+  var d=DVX.data,box=dvGet("dvx_body");if(!d||!box)return;
+  dvGet("dvx_pd").textContent=dvxEur(d.per_diem);dvGet("dvx_rate").textContent=dvxEur(d.rate);
+  var ms=d.matches||[];
+  if(!ms.length){box.innerHTML='<div class="card dv-note">'+esc(dvT("dvx_none"))+'</div>';return;}
+  var sel=ms.filter(function(m){return dvxKey(m)===DVX.sel;})[0]||ms[0];
+  var opts=ms.slice().sort(function(a,b){return a.match_date<b.match_date?-1:a.match_date>b.match_date?1:0;}).map(function(m){
+    return '<option value="'+esc(dvxKey(m))+'"'+(m===sel?' selected':'')+'>'+esc(m.match_date.split("-").reverse().join("/")+" · "+m.match_code+" · "+m.home_team+" – "+m.away_team)+'</option>';}).join("");
+  var html='<p class="dvx-lab">'+esc(dvT("dvx_choose"))+'</p>'+
+    '<label class="dvx-sel"><span class="dvx-d"><b>'+esc(String(sel.match_date).slice(8,10))+'</b><small>'+esc(dvMon(sel.match_date))+'</small></span><span class="t"><b>'+esc(sel.home_team)+' – '+esc(sel.away_team)+'</b><small>'+esc(sel.match_code)+(sel.match_time?' · '+esc(sel.match_time):'')+(sel.venue_city?' · '+esc(dvTitle(sel.venue_city)):'')+'</small></span>'+
+    '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'+
+    '<select aria-label="'+esc(dvT("dvx_choose"))+'" onchange="DVX.sel=this.value;dvxRender()">'+opts+'</select></label>'+
+    dvxCalcCard(sel)+
+    (sel.auto?'<p class="dv-note">'+esc(dvT("dvx_vanote"))+'</p>':'');
+  // season
+  var pl=ms.filter(function(m){return m.played&&m.total!=null;});
+  var tot=0,paid=0,km=0;pl.forEach(function(m){tot+=Number(m.total||0);km+=Number(m.km||0);if(m.paid)paid+=Number(m.total||0);});
+  var due=Math.max(0,tot-paid),pp=tot>0?paid/tot*100:0;
+  html+='<h3 class="dvx-h">'+esc(dvT("dvx_season"))+'</h3>'+
+    '<div class="dvx-sum"><div class="h"><span>'+esc(dvT("dvx_played_tot"))+'</span><span>'+esc(pl.length===1?dvT("dvx_n1"):dvT("dvx_n",{n:pl.length}))+'</span></div>'+
+    '<div class="big">'+esc(dvxEur(tot))+'</div><div class="dvx-bar"><i style="width:'+pp.toFixed(1)+'%"></i><u style="width:'+(tot>0?(100-pp).toFixed(1):0)+'%"></u></div>'+
+    '<div class="dvx-k3"><div><small>'+esc(dvT("dvx_kmk"))+'</small><b>'+esc(dvxNum(km,0))+'</b></div><div class="g"><small>'+esc(dvT("dvx_paidk"))+'</small><b>'+esc(dvxEur(paid))+'</b></div><div class="y"><small>'+esc(dvT("dvx_topay"))+'</small><b>'+esc(dvxEur(due))+'</b></div></div></div>';
+  html+='<div class="dvx-seg">'+[["all","dvx_all"],["np","dvx_f_np"],["p","dvx_f_p"]].map(function(f){return '<button type="button" class="'+(DVX.filter===f[0]?'on':'')+'" onclick="DVX.filter=\''+f[0]+'\';dvxRender()">'+esc(dvT(f[1]))+'</button>';}).join("")+'</div>';
+  var rows=ms.map(function(m,i){
+    if(DVX.filter==="np"&&!(m.played&&!m.paid))return "";
+    if(DVX.filter==="p"&&!m.paid)return "";
+    var amt=m.total!=null?dvxEur(m.total):(m.auto&&m.km==null?"…":"—");
+    return '<div class="dvx-row"><span class="dvx-d"><b>'+esc(String(m.match_date).slice(8,10))+'</b><small>'+esc(dvMon(m.match_date))+'</small></span>'+
+      '<span class="t" onclick="dvxPick('+i+')"><b>'+esc(m.home_team)+' – '+esc(m.away_team)+'</b><small>'+esc(m.match_code)+(m.km!=null?' · '+esc(dvxKm(m.km)):'')+(m.manual&&m.has_entry?' · '+esc(dvT("dvx_manual")):'')+'</small></span>'+
+      '<span class="am"><b>'+esc(amt)+'</b>'+dvxTag(m,i)+'</span></div>';}).join("");
+  html+='<div class="dvx-list">'+(rows||'<div class="card dv-note">'+esc(dvT("dvx_empty_f"))+'</div>')+'</div><p class="dv-note">'+esc(dvT("dvx_list_note"))+'</p>';
+  box.innerHTML=html;
+}
+function dvxPick(i){var m=DVX.data.matches[i];if(!m)return;if(m.manual){dvxEdit(i);return;}DVX.sel=dvxKey(m);dvxRender();try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}}
+async function dvxTogglePaid(i){
+  var m=DVX.data.matches[i];if(!m||!m.played)return;var nv=!m.paid;m.paid=nv;dvxRender();
+  try{var j=await dvCall("exp_set",{match_code:m.match_code,match_date:m.match_date,paid:nv});if(!j||!j.ok)throw 0;}
+  catch(e){m.paid=!nv;dvxRender();dvToast(dvT("dvx_err"));}
+}
+function dvxEdit(i){
+  var m=DVX.data.matches[i];if(!m)return;DVX.edit=i;
+  dvGet("dvxe_match").innerHTML=esc(m.match_code)+' · '+esc(dvDay(m.match_date))+(m.match_time?' · '+esc(m.match_time):'')+'<b>'+esc(m.home_team)+' – '+esc(m.away_team)+'</b>';
+  var homeCity=DV.home?String(DV.home.label||"").split(",").slice(-1)[0].replace(/\d{4}/,"").trim():"";
+  dvGet("dvxe_dep").value=m.departure||homeCity;
+  dvGet("dvxe_km").value=m.km!=null?String(m.km).replace(".",","):"";
+  var ka=dvGet("dvxe_kma");ka.value=m.km_amount!=null?dvxNum(m.km_amount):"";ka.dataset.touched=m.km_amount!=null?"1":"";
+  dvGet("dvxe_pd").value=dvxNum(m.per_diem!=null?m.per_diem:DVX.per_diem);
+  dvxePaid(m.has_entry?!!m.paid:true);
+  var er=dvGet("dvxe_err");er.hidden=true;er.textContent="";
+  dvShow("expedit",true);
+}
+function dvxeKm(){var ka=dvGet("dvxe_kma");if(ka.dataset.touched==="1")return;var k=dvxParse(dvGet("dvxe_km").value);ka.value=(k!=null&&!isNaN(k))?dvxNum(k*DVX.rate):"";}
+function dvxePaid(v){DVX.editPaid=v;document.querySelectorAll("#dvxe_paid button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-p")===(v?"1":"0"));});}
+async function dvxeSave(){
+  var m=DVX.data&&DVX.data.matches[DVX.edit];if(!m)return;var er=dvGet("dvxe_err");er.hidden=true;
+  var km=dvxParse(dvGet("dvxe_km").value),ka=dvxParse(dvGet("dvxe_kma").value),pd=dvxParse(dvGet("dvxe_pd").value);
+  if([km,ka,pd].some(function(x){return typeof x==="number"&&isNaN(x);})||(ka==null&&pd==null)){er.textContent=dvT("dvx_e_empty");er.hidden=false;return;}
+  var b=dvGet("dvxe_save");b.disabled=true;
+  try{var j=await dvCall("exp_set",{match_code:m.match_code,match_date:m.match_date,manual:true,departure:dvGet("dvxe_dep").value,km:km,km_amount:ka,per_diem:pd,paid:!!DVX.editPaid});
+    if(!j||!j.ok)throw 0;
+    m.departure=dvGet("dvxe_dep").value||null;m.km=km;m.km_amount=ka;m.per_diem=pd;m.paid=!!DVX.editPaid;m.has_entry=true;m.total=Math.round(((ka||0)+(pd||0))*100)/100;
+    DVX.sel=dvxKey(m);dvToast(dvT("dvx_saved"));dvBack();dvxRender();
+  }catch(e){er.textContent=dvT("dvx_err");er.hidden=false;}
+  b.disabled=false;
+}
 /* matches whose address could not be located: use the league venue with the same postcode (+ same street) */
 async function dvFixCoords(){
   var miss=DV.matches.filter(function(m){return m.lat==null;});if(!miss.length)return;
@@ -4919,7 +5147,7 @@ async function dvLogin(){
   var b=dvGet("dv_login_btn");b.disabled=true;var old=b.innerHTML;b.innerHTML='<span class="dv-spin"></span>'+esc(dvT("dv_signing"));
   try{
     var j=await dvCall("login",{name:name,code:code,keep:DV.keep});
-    if(j.ok){dvSaveToken(j.token,DV.keep);try{localStorage.setItem("vcbe_drive_name",name);}catch(e){}dvGet("dv_code").value="";DV.name=j.name;dvShow("loading");var m=await dvCall("me");DV.matches=(m&&m.matches)||[];dvRenderHome();dvShow("home");dvFixCoords();}
+    if(j.ok){dvSaveToken(j.token,DV.keep);try{localStorage.setItem("vcbe_drive_name",name);}catch(e){}dvGet("dv_code").value="";DV.name=j.name;dvShow("loading");var m=await dvCall("me");DV.myId=(m&&m.id)||DV.myId;DV.home=(m&&m.home)||null;DV.matches=(m&&m.matches)||[];dvRenderHome();dvShow("menu");dvFixCoords();}
     else{var r=j.reason;dvLoginErr(r==="wrong"?dvT("dv_e_wrong",{n:j.left}):r==="locked"?dvT("dv_e_locked",{n:j.minutes||15}):r==="inactive"?dvT("dv_e_inactive"):r==="no_code"?dvT("dv_e_nocode"):r==="no_name"?dvT("dv_e_name"):dvT("dv_e_net"));}
   }catch(e){dvLoginErr(dvT("dv_e_net"));}
   b.disabled=false;b.innerHTML=old;
@@ -5361,7 +5589,7 @@ function dvCompass(){var N=DV.nav,m=DV.nmap;if(!N||!m||!m.setBearing)return;
 function dvMeArrow(){var N=DV.nav;if(!N||!N.me)return;var el=N.me.getElement&&N.me.getElement();if(!el)return;var sv=el.querySelector("svg");if(sv)sv.style.transform="rotate("+((N.heading||0)+dvBearing())+"deg)";}
 
 /* ---------- 2) home address ---------- */
-function dvRenderHomeCard(){
+function dvRenderHomeCard(){if(typeof dvRenderMenu==="function")try{dvRenderMenu();}catch(e){}
   var box=dvGet("dv_homecard");if(!box)return;var h=DV.home;
   if(!h){box.innerHTML='<div class="card dv-homec empty"><div class="dv-row"><span class="dv-lock" style="background:#fff;color:var(--violet-d)">'+dvIcon("home")+'</span><span class="grow" style="flex:1;min-width:0"><b style="font-family:var(--fd);font-size:16px;display:block">'+esc(dvT("dv_home_t"))+'</b><small class="dv-note">'+esc(dvT("dv_home_s"))+'</small></span></div><button type="button" class="btn" onclick="dvHomeEdit()">'+dvIcon("home")+' '+esc(dvT("dv_home_set"))+'</button></div>';return;}
   box.innerHTML="";
@@ -5376,7 +5604,7 @@ async function dvHomeSearch(){
 }
 async function dvHomeSave(label,lat,lng){
   var j=await dvCall("home_set",{label:label,lat:lat,lng:lng});
-  if(j&&j.ok){DV.home=j.home;dvCloseSheets();dvRenderHomeCard();dvToast(dvT("dv_home_saved"));if(DV._homeThen){var f=DV._homeThen;DV._homeThen=null;f();}}else dvToast(dvT("dv_e_net"));
+  if(j&&j.ok){DV.home=j.home;dvCloseSheets();dvRenderHomeCard();dvToast(dvT("dv_home_saved"));if(DV.view==="exp")dvExpLoad();if(DV._homeThen){var f=DV._homeThen;DV._homeThen=null;f();}}else dvToast(dvT("dv_e_net"));
 }
 function dvHomePick(i){var r=(DV._homeRes||[])[i];if(!r)return;var lab=r.label&&r.label.indexOf(r.name)===0?r.label:[r.name,r.label].filter(Boolean).join(", ");dvHomeSave(lab.slice(0,160),r.lat,r.lng);}
 async function dvHomeGps(b){b.disabled=true;try{var p=await dvGeo(12000);var j=await dvCall("reverse",{lat:p.lat,lng:p.lng});dvHomeSave((j&&j.label)||dvT("dv_mypos"),p.lat,p.lng);}catch(e){dvToast(dvT("dv_nogps"));}b.disabled=false;}
