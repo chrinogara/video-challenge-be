@@ -15,6 +15,8 @@
 // Azioni admin (password): adm_list, adm_set {referee_id, code?, active?}, adm_unlock {referee_id}, adm_generate_missing,
 // v5 (29/11/2026, richiesta utente): exp_list / exp_set {match_code, match_date, paid?, manual?, departure?, km?, km_amount?, per_diem?} = note spese (tabella vcbe_drive_expenses,
 //   impostazioni exp_rate 0.47 €/km, exp_per_diem 96 €, exp_auto_from 2026-11-29 in vcbe_drive_settings; gare precedenti inserite a mano). Migration vcbe_drive_expenses_20261129.
+// v6 (29/11/2026, richiesta utente): indirizzo di lavoro per ogni arbitro (work_set {label, lat, lng} / work_clear, tabella vcbe_drive_work, anche in «me» ed exp_list);
+//   exp_set accetta origin home|work per le gare automatiche; km = percorso stradale PIÙ VELOCE (autostrade) A/R, non più il più corto. Migration vcbe_drive_work_origin_20261129.
 //   adm_settings {...}, adm_email_code {referee_id}, adm_signout {referee_id}, adm_geocode_venues {force?}, adm_dismiss_request {referee_id}
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -284,12 +286,20 @@ Deno.serve(async (req) => {
         sb.from("vcbe_drive_sessions").select("referee_id,expires_at").gt("expires_at", new Date().toISOString()),
         sb.from("vcbe_drive_events").select("kind,match_code,venue,created_at,referee_id,detail").order("created_at", { ascending: false }).limit(25),
       ]);
+      // indirizzi e note spese: visibili SOLO all'arbitro stesso (token) e all'admin (password), mai agli altri arbitri
+      const [{ data: hm }, { data: wk }, { data: xp }] = await Promise.all([
+        sb.from("vcbe_drive_home").select("referee_id,label"), sb.from("vcbe_drive_work").select("referee_id,label"),
+        sb.from("vcbe_drive_expenses").select("referee_id,km,km_amount,per_diem,paid"),
+      ]);
+      const H = new Map((hm || []).map((x: any) => [x.referee_id, x.label])), W = new Map((wk || []).map((x: any) => [x.referee_id, x.label]));
+      const X = new Map<string, any>();
+      for (const e of xp || []) { if (e.km_amount == null && e.per_diem == null) continue; const t = Number(e.km_amount || 0) + Number(e.per_diem || 0); const o = X.get(e.referee_id) || { n: 0, km: 0, total: 0, paid: 0 }; o.n++; o.km += Number(e.km || 0); o.total += t; if (e.paid) o.paid += t; X.set(e.referee_id, o); }
       const A = new Map((acc || []).map((a: any) => [a.referee_id, a]));
       const N = new Map((refs || []).map((r: any) => [r.id, r.name]));
       const now = Date.now();
       const rows = (refs || []).map((r: any) => {
         const a: any = A.get(r.id) || {};
-        return { id: r.id, name: r.name, has_email: !!r.email, code: a.code || "", active: !!a.active, locked: !!(a.locked_until && new Date(a.locked_until).getTime() > now), locked_until: a.locked_until || null, failed_attempts: a.failed_attempts || 0, last_login_at: a.last_login_at || null, sessions: (ses || []).filter((s: any) => s.referee_id === r.id).length };
+        return { id: r.id, name: r.name, has_email: !!r.email, code: a.code || "", active: !!a.active, locked: !!(a.locked_until && new Date(a.locked_until).getTime() > now), locked_until: a.locked_until || null, failed_attempts: a.failed_attempts || 0, last_login_at: a.last_login_at || null, sessions: (ses || []).filter((s: any) => s.referee_id === r.id).length, home: H.get(r.id) || null, work: W.get(r.id) || null, expenses: X.get(r.id) || null };
       });
       const { data: rq } = await sb.from("vcbe_drive_events").select("referee_id,created_at,detail").eq("kind", "access_request").gt("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", { ascending: false });
       const seen = new Set<string>(); const requests: any[] = [];
@@ -459,7 +469,8 @@ Deno.serve(async (req) => {
       out.push({ ...m, venue_name: v.name, venue_city: v.city, address: v.address, lat: g?.lat ?? null, lng: g?.lng ?? null });
     }
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
-    return json({ ok: true, id: me.id, name: me.name, matches: out, home: home || null, settings: { session_days: S.session_days } });
+    const { data: work } = await sb.from("vcbe_drive_work").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
+    return json({ ok: true, id: me.id, name: me.name, matches: out, home: home || null, work: work || null, settings: { session_days: S.session_days } });
   }
 
 
@@ -477,6 +488,7 @@ Deno.serve(async (req) => {
       const { data: cur } = await sb.from("vcbe_drive_expenses").select("*").eq("referee_id", me.id).eq("match_code", code).eq("match_date", date).maybeSingle();
       const row: any = { referee_id: me.id, match_code: code, match_date: date, updated_at: new Date().toISOString() };
       if (typeof body.paid === "boolean") { row.paid = body.paid; row.paid_at = body.paid ? (cur?.paid_at || new Date().toISOString()) : null; }
+      if (date >= AUTO && (body.origin === "home" || body.origin === "work")) row.origin = body.origin; // il km si ricalcola alla prossima exp_list
       if (date < AUTO && body.manual) {
         const n = (v: any) => { if (v === null || v === undefined || v === "") return null; const x = Number(String(v).replace(",", ".")); return Number.isFinite(x) && x >= 0 && x < 100000 ? r2(x) : null; };
         row.manual = true; row.departure = String(body.departure || "").trim().slice(0, 120) || null;
@@ -489,6 +501,7 @@ Deno.serve(async (req) => {
     const { data: ms } = await sb.from("vcbe_assignments").select("match_code,league,match_date,match_time,home_team,away_team,venue").eq("referee_id", me.id).order("match_date", { ascending: false }).order("match_time", { ascending: false }).limit(80);
     const { data: ex } = await sb.from("vcbe_drive_expenses").select("*").eq("referee_id", me.id);
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
+    const { data: work } = await sb.from("vcbe_drive_work").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const exm: Record<string, any> = {}; for (const e of ex || []) exm[e.match_code + "|" + e.match_date] = e;
     const { data: lv } = await sb.from("vcbe_venues").select("team,lat,lng").not("lat", "is", null);
     const STOP = new Set(["volley", "volleybal", "volleyball", "vbc", "vc", "vt", "club", "dames", "heren"]);
@@ -498,18 +511,20 @@ Deno.serve(async (req) => {
     for (const m of ms || []) {
       const v = splitVenue(m.venue || ""); const key = m.match_code + "|" + m.match_date; let e = exm[key] || null;
       const auto = m.match_date >= AUTO;
-      const calcKey = home ? home.label + " | shortest" : ""; // se cambia la casa o il metodo, si ricalcola
-      if (auto && home && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
+      const origin = e?.origin === "work" && work ? "work" : "home";
+      const src: any = origin === "work" ? work : home;
+      const calcKey = src ? origin + ": " + src.label + " | fastest" : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
+      if (auto && src && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
         const qs = [v.address ? cleanAddr(v.address) + ", Belgium" : "", v.name && v.city ? v.name + ", " + v.city + ", Belgium" : "", v.city ? v.city + ", Belgium" : ""].filter(Boolean);
         let g = qs.length ? await geocode(sb, qs.slice(0, 2)) : null;
         if (!g) { const vt = venueByTeam(m.home_team); g = vt ? { lat: vt.lat, lng: vt.lng } : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null); }
         if (g) {
           let km1 = 0;
-          try { const rs = await valhalla([{ lat: home.lat, lng: home.lng }, g], { shortest: true }, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
-          if (!km1) { try { const rs = await osrm([{ lat: home.lat, lng: home.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
+          try { const rs = await valhalla([{ lat: src.lat, lng: src.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
+          if (!km1) { try { const rs = await osrm([{ lat: src.lat, lng: src.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
           if (km1) {
             const km = Math.round(km1 * 2);
-            const row = { referee_id: me.id, match_code: m.match_code, match_date: m.match_date, manual: false, km, rate: RATE, km_amount: r2(km * RATE), per_diem: PD, home_label: calcKey, departure: home.label, updated_at: new Date().toISOString(), paid: e?.paid || false, paid_at: e?.paid_at || null };
+            const row = { referee_id: me.id, match_code: m.match_code, match_date: m.match_date, manual: false, km, rate: RATE, km_amount: r2(km * RATE), per_diem: PD, home_label: calcKey, origin, departure: src.label, updated_at: new Date().toISOString(), paid: e?.paid || false, paid_at: e?.paid_at || null };
             await sb.from("vcbe_drive_expenses").upsert(row, { onConflict: "referee_id,match_code,match_date" });
             e = { ...(e || {}), ...row };
           }
@@ -519,9 +534,9 @@ Deno.serve(async (req) => {
       let total: number | null = null;
       if (e && (e.km_amount != null || e.per_diem != null)) total = r2(Number(e.km_amount || 0) + Number(e.per_diem || 0));
       out.push({ match_code: m.match_code, league: m.league, match_date: m.match_date, match_time: m.match_time, home_team: m.home_team, away_team: m.away_team, venue_name: v.name, venue_city: v.city,
-        auto, played: pl, manual: !auto, departure: e?.departure || null, km: e?.km ?? null, km_amount: e?.km_amount ?? null, per_diem: auto ? (e?.per_diem ?? PD) : (e?.per_diem ?? null), total, paid: !!e?.paid, paid_at: e?.paid_at || null, has_entry: !auto && !!e && (e.km_amount != null || e.per_diem != null) });
+        auto, played: pl, manual: !auto, origin, departure: e?.departure || null, km: e?.km ?? null, km_amount: e?.km_amount ?? null, per_diem: auto ? (e?.per_diem ?? PD) : (e?.per_diem ?? null), total, paid: !!e?.paid, paid_at: e?.paid_at || null, has_entry: !auto && !!e && (e.km_amount != null || e.per_diem != null) });
     }
-    return json({ ok: true, rate: RATE, per_diem: PD, auto_from: AUTO, home: home || null, matches: out });
+    return json({ ok: true, rate: RATE, per_diem: PD, auto_from: AUTO, home: home || null, work: work || null, matches: out });
   }
 
   if (action === "venues") {
@@ -621,6 +636,13 @@ Deno.serve(async (req) => {
       return json({ ok: true, label: label.slice(0, 160) });
     } catch (_) { return json({ ok: true, label: "" }); }
   }
+  if (action === "work_set") {
+    const label = String(body.label || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    if (!label || !okPt(body)) return json({ ok: false, error: "bad work" }, 400);
+    await sb.from("vcbe_drive_work").upsert({ referee_id: me.id, label, lat: num(body.lat), lng: num(body.lng), updated_at: new Date().toISOString() });
+    return json({ ok: true, work: { label, lat: num(body.lat), lng: num(body.lng) } });
+  }
+  if (action === "work_clear") { await sb.from("vcbe_drive_work").delete().eq("referee_id", me.id); await sb.from("vcbe_drive_expenses").update({ origin: "home" }).eq("referee_id", me.id).eq("origin", "work"); return json({ ok: true }); }
   if (action === "home_clear") { await sb.from("vcbe_drive_home").delete().eq("referee_id", me.id); return json({ ok: true }); }
 
   if (action === "poi") {
