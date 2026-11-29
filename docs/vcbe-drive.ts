@@ -205,6 +205,7 @@ async function valhalla(locs: any[], avoid: any, lang: string, alternates: numbe
   if (avoid?.motorways) co.use_highways = 0;
   if (avoid?.tolls) co.use_tolls = 0;
   if (avoid?.ferries) co.use_ferry = 0;
+  if (avoid?.shortest) co.shortest = true;
   const req = { locations: locs.map(p => ({ lat: num(p.lat), lon: num(p.lng) })), costing: "auto", costing_options: { auto: co }, directions_options: { language: LANGS[lang] || "en-US", units: "kilometers" }, alternates };
   const r = await fetch("https://valhalla1.openstreetmap.de/route", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": UA }, body: JSON.stringify(req) });
   if (!r.ok) throw new Error("valhalla " + r.status + " " + (await r.text()).slice(0, 200));
@@ -497,7 +498,7 @@ Deno.serve(async (req) => {
         const g = v.address ? await geocode(sb, [cleanAddr(v.address) + ", Belgium", (v.name ? v.name + ", " : "") + v.city + ", Belgium"]) : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null);
         if (g) {
           let km1 = 0;
-          try { const rs = await valhalla([{ lat: home.lat, lng: home.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
+          try { const rs = await valhalla([{ lat: home.lat, lng: home.lng }, g], { shortest: true }, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
           if (!km1) { try { const rs = await osrm([{ lat: home.lat, lng: home.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
           if (km1) {
             const km = Math.round(km1 * 2);
