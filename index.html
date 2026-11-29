@@ -2212,10 +2212,13 @@ body.vx-lock{overflow:hidden}
 .dvx-l{font-size:12.5px;font-weight:700;color:#55526E;display:block;margin-bottom:4px}
 .dvx-in{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid #D5DAE8;border-radius:12px;background:#fff;color:#15132B;padding:0 12px;font-size:16px;font-weight:600;font-family:var(--fb)}
 .dvx-in:focus{outline:none;border-color:#2F6FE4}
+#page-drive .dvx-fm input.dvx-in{background:#fff;color:#15132B;-webkit-text-fill-color:#15132B}
 .dvx-fi{display:flex;align-items:stretch}.dvx-fi .dvx-in{border-radius:12px 0 0 12px;border-right:0}.dvx-fi i{font-style:normal;display:flex;align-items:center;background:#F1F4FA;border:1.5px solid #D5DAE8;border-left:0;border-radius:0 12px 12px 0;padding:0 12px;font-weight:700;color:#55526E}
 .dvx-tw{display:flex;gap:8px}.dvx-tw button{flex:1;text-align:center;padding:11px;border-radius:12px;border:1.5px solid #D5DAE8;background:#fff;color:#15132B;font-weight:700;font-size:14px;cursor:pointer;font-family:var(--fb)}
 .dvx-tw button.on[data-p="1"]{background:#DCFCE7;border-color:#22C55E;color:#15803D}.dvx-tw button.on[data-p="0"]{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
 .dvx .dv-note{color:#9FB3E0;font-size:12px;line-height:1.45;margin:0 2px}
+#dvx_body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dvx .dvx-calc .dv-note{color:#55526E;margin:8px 0 0}
 @media(min-width:760px){.dvh-when{font-size:32px}.dvh-q img{width:64px;height:64px}}
 </style>
 </head>
@@ -4987,7 +4990,7 @@ async function dvOpen(){
     if(!t){dvShow("login");return;}
     DV.token=t;dvShow("loading");
     var j=await dvCall("me");
-    if(j&&j.ok){DV.name=j.name;DV.myId=j.id;DV.home=j.home||null;DV.matches=j.matches||[];dvRenderHome();dvShow("menu");dvFixCoords();dvUnreadPoll();}
+    if(j&&j.ok){DV.name=j.name;DV.myId=j.id;DV.home=j.home||null;DV.matches=j.matches||[];dvRenderHome();if(DV.view==="loading")dvShow("menu");dvFixCoords();dvUnreadPoll();}
     else dvShow("login");
   }else if(DV.view==="home"||DV.view==="menu"){dvRefreshMe();}else if(DV.view==="exp"){dvExpLoad();}
 }
