@@ -2221,6 +2221,27 @@ body.vx-lock{overflow:hidden}
 #dvx_body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .dvx .dvx-calc .dv-note{color:#55526E;margin:8px 0 0}
 @media(min-width:760px){.dvh-when{font-size:32px}.dvh-q img{width:64px;height:64px}}
+/* ── Informazioni importanti in Home ────────────────────
+   Avvisi operativi che l'arbitro deve leggere prima della gara: stanno tra
+   l'immagine di apertura e i riquadri, chiusi, e si aprono con un tocco.
+   Stesso vetro scuro delle altre schede (Arena Night) con accento rosso,
+   cosi' si distinguono senza diventare illeggibili. */
+.ntwrap{margin-top:18px;display:grid;gap:12px}
+.nti{background:linear-gradient(160deg,rgba(248,113,113,.15),rgba(255,255,255,.03));border:1px solid rgba(248,113,113,.40);border-radius:16px;overflow:hidden;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px rgba(3,10,30,.35)}
+.nti-h{width:100%;display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:none;border:0;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.nti-ic{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#EF4444;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;line-height:1;box-shadow:0 0 12px rgba(239,68,68,.5)}
+.nti-tx{flex:1;min-width:0}
+.nti-lab{font-family:var(--fd,inherit);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#FCA5A5}
+.nti-t{display:block;font-family:var(--fd,inherit);font-weight:700;font-size:15.5px;line-height:1.3;margin-top:3px;color:var(--ink);overflow-wrap:break-word}
+.nti-d{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.nti-ch{flex:0 0 auto;width:20px;height:20px;color:#FCA5A5;transition:transform .18s;margin-top:4px}
+.nti.open .nti-ch{transform:rotate(180deg)}
+.nti-b{padding:2px 16px 16px;border-top:1px solid rgba(248,113,113,.28);color:var(--ink)}
+.nti-b p{margin:12px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink);overflow-wrap:break-word}
+.nti-b strong{color:#fff;font-weight:700}
+.nti-st{display:flex;gap:10px;margin-top:12px;align-items:flex-start}
+.nti-sn{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:var(--violet);color:#fff;font-family:var(--fd,inherit);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.nti-sx{flex:1;min-width:0;font-size:14.5px;line-height:1.55;color:var(--ink);overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -2274,6 +2295,7 @@ body.vx-lock{overflow:hidden}
         
       </div>
     </div>
+    <div class="ntwrap" id="nt_wrap" hidden></div>
     <div class="block" style="margin-top:22px">
       <div class="tiles">
         <div class="tile tile-docs" onclick="go('books')">
@@ -3657,6 +3679,7 @@ function setLang(l){
   if(typeof renderPhotoSel==="function"&&P_SEL.length)renderPhotoSel();
   if(typeof renderWeekMatches==="function")renderWeekMatches();
   if(typeof bkLang==="function")bkLang();
+  if(typeof ntRender==="function")ntRender();
 }
 
 /* "What's new". User rule 11/11/2026: every document, video or photo is NEW (small "New" tag on the item,
@@ -6983,6 +7006,84 @@ qa_saved:"Opgeslagen.",qa_cur:"Huidig bestand",qa_del_q:"Deze vraag en alle antw
 qa_empty:"Nog geen vragen. Voeg hierboven de eerste toe.",qa_h_ref:"Scheidsrechter",qa_h_ans:"Beantwoord",qa_h_ok:"Juist",qa_h_ko:"Fout",qa_h_pct:"Score",qa_h_last:"Laatste antwoord",
 qa_nocode:"geen Drive-code",qa_reset:"Antwoorden van deze scheidsrechter verwijderen",qa_reset_q:"Alle quizantwoorden van {n} verwijderen? Hij kan opnieuw antwoorden.",qa_k_q:"vragen",qa_k_refs:"scheidsrechters antwoordden",qa_k_ans:"antwoorden",qa_k_pct:"juist in totaal",
 qa_det_none:"Nog geen antwoorden.",st_s_quiz:"Quiz",st_a_quiz_login:"Aangemeld bij de quiz",st_a_quiz_answer:"Beantwoordde een quizvraag",qa_hidden:"verborgen",qa_ans_lbl:"antwoord"});
+
+/* ── INFORMAZIONI IMPORTANTI IN HOME ─────────────────────────────────────
+   Avvisi operativi che ogni arbitro deve leggere prima della gara (es. la
+   versione delle tablet per il Mid-Rally Bookmark). Stanno qui nel codice,
+   una voce per avviso con i tre testi EN/FR/NL, perche' cambiano di rado:
+   cosi' non servono tabella, funzione server ne' connessione per leggerli.
+   Il piu' recente sta in alto e resta segnato "New" per NEW_DAYS giorni,
+   finche' l'arbitro non lo apre su quel dispositivo. */
+Object.assign(T.en,{nt_lab:"Important information"});
+Object.assign(T.fr,{nt_lab:"Information importante"});
+Object.assign(T.nl,{nt_lab:"Belangrijke informatie"});
+
+const NOTICES=[
+ {
+  "id": "tablet-mid-rally-bookmark",
+  "date": "2026-12-02T12:00:00+01:00",
+  "en": {
+   "t": "Video Challenge: tablet update for the Mid-Rally Bookmark",
+   "b": "A quick update on how to check whether the **Mid-Rally Bookmark** is ready for the teams. At Roeselare, we found tablets still running **1.3.1** and were able to update two of them to **1.3.7**.\n\n1. **Scorer's PC:** With the PC connected to the internet, open **e-Scoresheet**. If it prompts for an update, ask the scorer or club technician to install it and reopen the software. If no update is offered, move on to the tablets.\n2. **Tablets:** Check the release number on the home screen. If a tablet still shows **1.3.1**, ask the club technician to update it to **1.3.7**. If sign-in is required, ask the person responsible for the tablets to sign in.\n3. **Pre-match test:** With the scorer, create a bookmark from a tablet in **BENCH** mode during a test rally. Check that it appears in **e-Scoresheet** and on the **REFEREE** tablet. This is separate from the **Q-TAG** you create at the Video Check station.\n\nOne practical note: if **Camera Check** is available on a club tablet, you can use it there to adjust the cameras instead of using your own phone.\n\nPlease indicate in your match report whether the team bookmark worked or could not be verified."
+  },
+  "fr": {
+   "t": "Video Challenge : mise à jour des tablettes pour le Mid-Rally Bookmark",
+   "b": "Voici comment vérifier si le **Mid-Rally Bookmark** est prêt pour les équipes. À Roulers, nous avons trouvé des tablettes encore en **1.3.1** et nous avons pu en mettre deux à jour en **1.3.7**.\n\n1. **PC du marqueur :** avec le PC connecté à internet, ouvrez **e-Scoresheet**. Si une mise à jour est proposée, demandez au marqueur ou au technicien du club de l'installer et de rouvrir le logiciel. Si aucune mise à jour n'est proposée, passez aux tablettes.\n2. **Tablettes :** vérifiez le numéro de version sur l'écran d'accueil. Si une tablette affiche encore **1.3.1**, demandez au technicien du club de la mettre à jour en **1.3.7**. Si une connexion est demandée, faites appel au responsable des tablettes.\n3. **Test avant le match :** avec le marqueur, créez un bookmark depuis une tablette en mode **BENCH** pendant un échange de test. Vérifiez qu'il apparaît dans **e-Scoresheet** et sur la tablette **REFEREE**. C'est différent du **Q-TAG** que vous créez au poste de Video Check.\n\nRemarque pratique : si **Camera Check** est disponible sur une tablette du club, vous pouvez l'utiliser pour régler les caméras au lieu de votre propre téléphone.\n\nMerci d'indiquer dans votre rapport de match si le bookmark de l'équipe a fonctionné ou n'a pas pu être vérifié."
+  },
+  "nl": {
+   "t": "Video Challenge: tablet-update voor de Mid-Rally Bookmark",
+   "b": "Zo controleer je of de **Mid-Rally Bookmark** klaar is voor de ploegen. In Roeselare vonden we tablets die nog op **1.3.1** draaiden; twee ervan konden we updaten naar **1.3.7**.\n\n1. **Pc van de scorer:** zorg dat de pc met internet verbonden is en open **e-Scoresheet**. Wordt er een update voorgesteld, vraag dan aan de scorer of de clubtechnieker om die te installeren en het programma opnieuw te openen. Komt er geen update, ga dan verder met de tablets.\n2. **Tablets:** controleer het versienummer op het beginscherm. Staat een tablet nog op **1.3.1**, vraag de clubtechnieker om die te updaten naar **1.3.7**. Is aanmelden nodig, vraag dit aan de verantwoordelijke voor de tablets.\n3. **Test vóór de match:** maak samen met de scorer een bookmark vanaf een tablet in **BENCH**-modus tijdens een testrally. Controleer of die verschijnt in **e-Scoresheet** en op de **REFEREE**-tablet. Dit staat los van de **Q-TAG** die je aanmaakt aan de Video Check-post.\n\nPraktische opmerking: als **Camera Check** beschikbaar is op een tablet van de club, kun je die gebruiken om de camera's af te stellen in plaats van je eigen gsm.\n\nVermeld in je matchverslag of de bookmark van de ploeg werkte of niet gecontroleerd kon worden."
+  }
+ }
+];
+const NT_SEEN_KEY="vcbe_nt_seen";
+var NT_OPEN={};
+function ntSeen(){try{var a=JSON.parse(localStorage.getItem(NT_SEEN_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function ntMarkSeen(id){try{var a=ntSeen();if(a.indexOf(id)<0){a.push(id);localStorage.setItem(NT_SEEN_KEY,JSON.stringify(a));}}catch(e){}}
+function ntDate(iso){var d=new Date(iso);if(isNaN(d.getTime()))return "";
+  try{return d.toLocaleDateString(LANG,{day:"numeric",month:"long",year:"numeric"});}catch(e){return d.toISOString().slice(0,10);}}
+/* Testo semplice -> HTML: righe "1. ..." diventano passi numerati, **testo** diventa grassetto. */
+function ntFmt(txt){
+  var bold=function(x){return esc(x).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");};
+  var out="";
+  String(txt||"").split(/\n\s*\n/).forEach(function(blk){
+    var lines=blk.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+    if(!lines.length)return;
+    if(lines.every(function(l){return /^\d+\.\s/.test(l);})){
+      lines.forEach(function(l){
+        var m=l.match(/^(\d+)\.\s+([\s\S]*)$/);
+        out+='<div class="nti-st"><span class="nti-sn">'+esc(m[1])+'</span><span class="nti-sx">'+bold(m[2])+'</span></div>';
+      });
+    }else{
+      out+='<p>'+lines.map(bold).join("<br>")+'</p>';
+    }
+  });
+  return out;
+}
+function ntRender(){
+  var box=document.getElementById("nt_wrap");if(!box)return;
+  var list=(NOTICES||[]).slice().sort(function(a,b){return tsOf(b.date)-tsOf(a.date);});
+  if(!list.length){box.hidden=true;box.innerHTML="";return;}
+  var seen=ntSeen(),ntag=t("new_tag")||"New",lab=t("nt_lab")||"Important information";
+  box.hidden=false;
+  box.innerHTML=list.map(function(n){
+    var L=n[LANG]||n.en||{},open=!!NT_OPEN[n.id];
+    var isNew=isRecent(n.date)&&seen.indexOf(n.id)<0;
+    return '<article class="nti'+(open?" open":"")+'">'
+      +'<button type="button" class="nti-h" aria-expanded="'+(open?"true":"false")+'" onclick="ntToggle(\''+esc(n.id)+'\')">'
+      +'<span class="nti-ic" aria-hidden="true">!</span>'
+      +'<span class="nti-tx"><span class="nti-lab">'+esc(lab)+'</span>'
+      +(isNew?' <span class="newbadge">'+esc(ntag)+'</span>':'')
+      +'<b class="nti-t">'+esc(L.t||"")+'</b>'
+      +'<span class="nti-d">'+esc(ntDate(n.date))+'</span></span>'
+      +'<svg class="nti-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+      +'</button>'
+      +(open?'<div class="nti-b">'+ntFmt(L.b||"")+'</div>':'')
+      +'</article>';
+  }).join("");
+}
+function ntToggle(id){NT_OPEN[id]=!NT_OPEN[id];if(NT_OPEN[id])ntMarkSeen(id);ntRender();}
+ntRender();
 
 var QZ={items:[],filter:"todo",sel:{},busy:{},loaded:false,name:"",attempt:null,history:[]};
 function qzG(id){return document.getElementById(id);}
