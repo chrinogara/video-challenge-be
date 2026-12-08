@@ -2926,6 +2926,14 @@ body.vx-lock{overflow:hidden}
             <div class="acol c4" id="col_week">
               <div class="acol-h"><span data-i18n="mweek">Weekly check &amp; reminders</span><i id="cnt_week">0</i></div>
               <div class="acol-big"><span id="big_week">0</span><small data-i18n="adm_missing">reports missing</small></div>
+              <div class="acard" id="dz_card">
+                <div class="ahd"><svg class="aic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span data-i18n="dz_title">Upload designations (VolleyAdmin)</span></div>
+                <div class="hint" style="font-size:12px;color:var(--muted);margin-bottom:8px" data-i18n="dz_hint">Choose one or more "Aanduidingen" export files (.doc). All matches with a VIDEO referee are read; check the list, then save. Alerts, reminders, Matches of the week and the statistics use them automatically.</div>
+                <input type="file" id="dz_file" accept=".doc,.htm,.html,.xls,text/html,application/msword" multiple style="width:100%">
+                <div id="dz_preview" style="font-size:12.5px;margin-top:8px"></div>
+                <div class="btnrow" style="margin-top:8px"><button class="btn accent" id="dz_save" onclick="dzSave()" disabled data-i18n="dz_save">Save designations</button></div>
+                <div id="dz_status" style="font-size:12.5px;margin-top:6px"></div>
+              </div>
               <div class="acard">
                 <div class="ahd wk-nav"><button class="wk-arrow" onclick="loadWeeklyStats(-7)" aria-label="Previous week">&#9664;</button><span id="week_label">Week —</span><button class="wk-arrow" onclick="loadWeeklyStats(7)" aria-label="Next week">&#9654;</button></div>
                 <div class="btnrow">
@@ -3667,7 +3675,82 @@ dv_refs_t:"Scheidsrechters",dv_refs_live:"Onderweg",dv_refs_msg:"Berichten",dv_r
 dv_share_pos:"Mijn positie delen tijdens de rit",dv_share_pos_s:"Alleen zichtbaar voor scheidsrechters die in Drive zijn aangemeld, afgerond op ongeveer 1 km. Verdwijnt als je de rit beëindigt.",dv_refs_note:"Posities zijn alleen zichtbaar tijdens een rit (en 4 uur na aankomst), afgerond op ongeveer 1 km.",
 dv_msg_all:"Alle scheidsrechters",dv_msg_all_s:"Groepsgesprek van de Video Referees",dv_msg_new:"Nieuw bericht",dv_msg_pick:"Kies een scheidsrechter",dv_msg_ph:"Bericht",dv_msg_send:"Versturen",dv_msg_photo:"Foto",dv_msg_audio:"Spraakbericht",dv_msg_rec:"Opnemen… tik om te versturen",dv_msg_cancel:"Annuleren",dv_msg_empty:"Nog geen berichten. Zeg hallo!",dv_msg_nomic:"De microfoon is niet beschikbaar.",dv_msg_err:"Niet verstuurd. Controleer je verbinding.",dv_msg_photo_l:"Foto",dv_msg_audio_l:"Spraakbericht",dv_msg_write:"Bericht",dv_msg_older:"Oudere berichten",dv_msg_sending:"Versturen…",
 dv_radio:"Radio",dv_radio_on:"Radio aan: {s}",dv_radio_off:"Radio uit",dv_radio_err:"De radio kon niet starten.",dv_radio_t:"Radio",dv_radio_traffic:"Verkeersinfo – België",dv_radio_traffic_s:"Lokale verkeersradio, gekozen volgens je positie",dv_radio_news:"Nieuwsradio per taal",dv_radio_stop:"Radio stoppen",dv_radio_now:"Speelt",dv_radio_note:"De radio speelt op de achtergrond: de navigatie blijft op het scherm."});
+Object.assign(T.en,{"dz_title": "Upload designations (VolleyAdmin)", "dz_hint": "Choose one or more \"Aanduidingen\" export files (.doc). All matches with a VIDEO referee are read; check the list, then save. Alerts, reminders, Matches of the week and the statistics use them automatically.", "dz_save": "Save designations", "dz_found": "{n} matches with a Video Referee found", "dz_none": "No match with a VIDEO referee found in these files.", "dz_week": "Week of {d}", "dz_saving": "Saving…", "dz_ok": "Saved: {n} matches.", "dz_unm": "Not in the referee list (check the name): {names}", "dz_bad": "Rows not saved: {codes}", "dz_err": "Error: {e}", "dz_readerr": "Could not read {f}."});
+Object.assign(T.fr,{"dz_title": "Charger les désignations (VolleyAdmin)", "dz_hint": "Choisissez un ou plusieurs fichiers d'export « Aanduidingen » (.doc). Tous les matchs avec un arbitre VIDEO sont lus ; vérifiez la liste, puis enregistrez. Alertes, rappels, Matchs de la semaine et statistiques les utilisent automatiquement.", "dz_save": "Enregistrer les désignations", "dz_found": "{n} matchs avec un Video Referee trouvés", "dz_none": "Aucun match avec un arbitre VIDEO dans ces fichiers.", "dz_week": "Semaine du {d}", "dz_saving": "Enregistrement…", "dz_ok": "Enregistré : {n} matchs.", "dz_unm": "Absents de la liste des arbitres (vérifiez le nom) : {names}", "dz_bad": "Lignes non enregistrées : {codes}", "dz_err": "Erreur : {e}", "dz_readerr": "Impossible de lire {f}."});
+Object.assign(T.nl,{"dz_title": "Aanduidingen laden (VolleyAdmin)", "dz_hint": "Kies een of meer exportbestanden « Aanduidingen » (.doc). Alle wedstrijden met een VIDEO-scheidsrechter worden gelezen; controleer de lijst en sla op. Meldingen, herinneringen, Wedstrijden van de week en de statistieken gebruiken ze automatisch.", "dz_save": "Aanduidingen opslaan", "dz_found": "{n} wedstrijden met een Video Referee gevonden", "dz_none": "Geen wedstrijd met een VIDEO-scheidsrechter in deze bestanden.", "dz_week": "Week van {d}", "dz_saving": "Opslaan…", "dz_ok": "Opgeslagen: {n} wedstrijden.", "dz_unm": "Niet in de lijst van scheidsrechters (controleer de naam): {names}", "dz_bad": "Niet opgeslagen rijen: {codes}", "dz_err": "Fout: {e}", "dz_readerr": "Kan {f} niet lezen."});
 function t(k){return T[LANG][k];}
+/* ---- Admin: upload VolleyAdmin "Aanduidingen" exports (.doc = HTML) -> vcbe_assignments via admin-write upsert_assignments ---- */
+var DZ={rows:[],teams:null};
+function dzText(el){var c=el.cloneNode(true);c.querySelectorAll("br").forEach(function(b){b.replaceWith("\n");});c.querySelectorAll("p,div,li").forEach(function(b){b.append("\n");});return (c.textContent||"").replace(/ /g," ").split("\n").map(function(x){return x.replace(/\s+/g," ").trim();}).filter(Boolean);}
+function dzDecode(buf){var b=new Uint8Array(buf);var head=new TextDecoder("latin1").decode(b.slice(0,3000));var m=/charset\s*=\s*["']?([\w-]+)/i.exec(head);var cs=m?m[1].toLowerCase():"";
+  if(cs&&cs!=="utf-8"&&cs!=="utf8"){try{return new TextDecoder(cs).decode(b);}catch(_){}}
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(b);}catch(_){return new TextDecoder("windows-1252").decode(b);}}
+function dzIso(d){var m=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(d||"");if(m){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);}m=/(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?m[0]:null;}
+function dzMonday(iso){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
+function dzRoles(s){var out={},re=/\b(SR1|SR2|SR3|VIDEO|LR\d?|LJ\d?|SC|MRK|SCH|RS|TD|DT|SUP)\s*:\s*/gi,parts=[],m;while((m=re.exec(s))){parts.push({k:m[1].toUpperCase(),i:m.index,e:re.lastIndex});}
+  parts.forEach(function(p,j){var v=s.slice(p.e,j+1<parts.length?parts[j+1].i:s.length).replace(/\s+/g," ").trim().replace(/[,;]$/,"");if(v)out[p.k]=v;});return out;}
+var DZ_CODE="[A-Z]+(?:-[A-Z0-9]+)+";
+function dzTeams(lines){
+  var s=lines.join(" ").replace(/\s+/g," ").trim();
+  var re=new RegExp("^(?:"+DZ_CODE+"\\s+)?(.+?)\\s+-\\s+(?:"+DZ_CODE+"\\s+)(.*)$"),m=re.exec(s);
+  if(!m){m=/^(.+?)\s+-\s+(.*)$/.exec(s);if(!m)return{home:s,away:"",venue:"",raw:s};}
+  var home=m[1].trim(),rest=m[2].trim(),away=rest,venue="";
+  /* the away team and the venue may be on separate lines */
+  var li=lines.map(function(x){return x.trim();});
+  var known=(DZ.teams||[]).filter(function(n){return n&&rest.toUpperCase().indexOf(n.toUpperCase()+" ")===0;}).sort(function(a,b){return b.length-a.length;})[0];
+  if(known){away=rest.slice(0,known.length);venue=rest.slice(known.length).trim();}
+  else{var lastLine=li[li.length-1];
+    if(li.length>1&&lastLine&&lastLine!==s&&rest.length>lastLine.length&&rest.slice(-lastLine.length)===lastLine&&/,/.test(lastLine)){venue=lastLine;away=rest.slice(0,rest.length-lastLine.length).trim();}
+    else{var c=rest.indexOf(",");if(c>0){var before=rest.slice(0,c),sp=before.lastIndexOf(" ");if(sp>0){away=before.slice(0,sp).trim();venue=rest.slice(sp+1).trim();}}}}
+  var raw=s.slice(0,s.length-venue.length).trim();
+  return{home:home,away:away,venue:venue,raw:raw};
+}
+function dzParse(html){
+  var doc=new DOMParser().parseFromString(html,"text/html"),out=[],league="";
+  doc.querySelectorAll("tr").forEach(function(tr){
+    var cells=Array.prototype.slice.call(tr.children).filter(function(c){return /^T[DH]$/.test(c.tagName);});
+    var txt=cells.map(function(c){return dzText(c);});
+    var nonEmpty=txt.filter(function(x){return x.length;});
+    if(nonEmpty.length===1&&cells.length<=2){var h=nonEmpty[0].join(" ");if(!/^wedstrijd$/i.test(h))league=h;return;}
+    if(cells.length<5)return;
+    var code=(txt[0].join(" ")||"").trim();if(!/^[A-Z]{2,6}[- ]?\d/.test(code))return;
+    var ad=txt[4].join(" ");var r=dzRoles(ad);if(!r.VIDEO)return;
+    var date=dzIso(txt[1].join(" "));if(!date)return;
+    var tm=/(\d{1,2})[:h.](\d{2})/.exec(txt[2].join(" "));
+    var tt=dzTeams(txt[3]);
+    out.push({week_start:dzMonday(date),match_code:code.replace(/\s+/g,""),league:league||null,match_date:date,match_time:tm?("0"+tm[1]).slice(-2)+":"+tm[2]:null,home_team:tt.home,away_team:tt.away,teams_raw:tt.raw,venue:tt.venue||null,sr1:r.SR1||null,sr2:r.SR2||null,video_referee:r.VIDEO});
+  });
+  return out;
+}
+async function dzLoadTeams(){if(DZ.teams)return;var set={};try{(await rpc("vcbe_public_video_matches",{})||[]).forEach(function(x){if(x.home_team)set[x.home_team]=1;if(x.away_team)set[x.away_team]=1;});}catch(_){}DZ.teams=Object.keys(set);}
+async function dzPick(files){
+  var pv=document.getElementById("dz_preview"),st=document.getElementById("dz_status"),btn=document.getElementById("dz_save");
+  st.textContent="";DZ.rows=[];btn.disabled=true;pv.textContent=t("adm_loading");
+  await dzLoadTeams();
+  var all={},errs=[];
+  for(var i=0;i<files.length;i++){var f=files[i];try{var rows=dzParse(dzDecode(await f.arrayBuffer()));rows.forEach(function(r){all[r.match_code+"|"+r.match_date]=r;});}catch(e){errs.push(t("dz_readerr").replace("{f}",f.name));}}
+  DZ.rows=Object.keys(all).map(function(k){return all[k];}).sort(function(a,b){return (a.match_date+(a.match_time||"")).localeCompare(b.match_date+(b.match_time||""));});
+  if(!DZ.rows.length){pv.innerHTML='<div class="bad">'+esc(t("dz_none"))+'</div>'+errs.map(function(e){return '<div class="bad">'+esc(e)+'</div>';}).join("");return;}
+  var byW={};DZ.rows.forEach(function(r){(byW[r.week_start]=byW[r.week_start]||[]).push(r);});
+  var h='<div style="font-weight:700;margin-bottom:6px">'+esc(t("dz_found").replace("{n}",DZ.rows.length))+'</div>';
+  Object.keys(byW).sort().forEach(function(w){var d=w.split("-");h+='<div style="font-weight:700;margin:8px 0 3px">'+esc(t("dz_week").replace("{d}",d[2]+"/"+d[1]+"/"+d[0]))+' · '+byW[w].length+'</div>';
+    byW[w].forEach(function(r){var d2=r.match_date.split("-");h+='<div style="padding:3px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>'+esc(r.match_code)+'</b> '+d2[2]+"/"+d2[1]+" "+esc(r.match_time||"")+" · "+esc(r.home_team)+" – "+esc(r.away_team)+'<br><span style="color:var(--muted)">VIDEO: <b>'+esc(r.video_referee)+'</b>'+(r.sr1?" · SR1: "+esc(r.sr1):"")+'</span></div>';});});
+  h+=errs.map(function(e){return '<div class="bad">'+esc(e)+'</div>';}).join("");
+  pv.innerHTML=h;btn.disabled=false;
+}
+async function dzSave(){
+  var st=document.getElementById("dz_status"),btn=document.getElementById("dz_save");if(!DZ.rows.length)return;
+  btn.disabled=true;st.className="";st.textContent=t("dz_saving");
+  try{var j=await adminCall("upsert_assignments",{assignments:DZ.rows});
+    if(j&&j.ok){var m=t("dz_ok").replace("{n}",j.saved);var u=(j.unmatched||[]).filter(function(x,i,a){return a.indexOf(x)===i;});
+      st.innerHTML='<div style="color:#166534;font-weight:700">'+esc(m)+'</div>'+(u.length?'<div class="bad">'+esc(t("dz_unm").replace("{names}",u.join(", ")))+'</div>':"")+((j.bad||[]).length?'<div class="bad">'+esc(t("dz_bad").replace("{codes}",j.bad.join(", ")))+'</div>':"");
+      document.getElementById("dz_file").value="";DZ.rows=[];WM.at=0;
+      try{loadWeeklyStats(0);}catch(_){}try{loadIssuePanel();}catch(_){}
+    }else{st.className="bad";st.textContent=t("dz_err").replace("{e}",(j&&j.error)||"?");btn.disabled=false;}
+  }catch(e){st.className="bad";st.textContent=t("dz_err").replace("{e}",e.message||e);btn.disabled=false;}
+}
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="dz_file"&&e.target.files&&e.target.files.length)dzPick(e.target.files);});
+
 
 function setLang(l){
   LANG=l;document.documentElement.lang=l;
