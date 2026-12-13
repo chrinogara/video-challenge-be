@@ -17,6 +17,9 @@
 //   impostazioni exp_rate 0.47 €/km, exp_per_diem 96 €, exp_auto_from 2026-11-29 in vcbe_drive_settings; gare precedenti inserite a mano). Migration vcbe_drive_expenses_20261129.
 // v6 (29/11/2026, richiesta utente): indirizzo di lavoro per ogni arbitro (work_set {label, lat, lng} / work_clear, tabella vcbe_drive_work, anche in «me» ed exp_list);
 //   exp_set accetta origin home|work per le gare automatiche; km = percorso stradale PIÙ VELOCE (autostrade) A/R, non più il più corto. Migration vcbe_drive_work_origin_20261129.
+// v7 (13/12/2026, segnalazione utente): exp_list prende la sala dall'indirizzo della designazione; la sala abituale della squadra (vcbe_venues) solo se è nella stessa città
+//   (prima LIGD-071 a Chapelle-lez-Herlaimont veniva calcolata verso Thuillies). Se la sala non si trova, km = null invece di un valore sbagliato.
+//   Le coordinate degli indirizzi delle designazioni sono messe in cache anche dal database (vcbe_geo_fill, pg_cron), perché Photon/Nominatim dalla funzione spesso non rispondono.
 //   adm_settings {...}, adm_email_code {referee_id}, adm_signout {referee_id}, adm_geocode_venues {force?}, adm_dismiss_request {referee_id}
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -503,9 +506,15 @@ Deno.serve(async (req) => {
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const { data: work } = await sb.from("vcbe_drive_work").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const exm: Record<string, any> = {}; for (const e of ex || []) exm[e.match_code + "|" + e.match_date] = e;
-    const { data: lv } = await sb.from("vcbe_venues").select("team,lat,lng").not("lat", "is", null);
+    const { data: lv } = await sb.from("vcbe_venues").select("team,venue,address,lat,lng").not("lat", "is", null);
     const STOP = new Set(["volley", "volleybal", "volleyball", "vbc", "vc", "vt", "club", "dames", "heren"]);
     const words = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w));
+    const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const sameCity = (vt: any, city: string, addr: string) => { // la sala abituale è nella stessa città della designazione?
+      const hay = " " + norm((vt.venue || "") + " " + (vt.address || "")) + " ";
+      const pc = /\b(\d{4})\b/.exec(addr || ""); if (pc && /\b\d{4}\b/.test(vt.address || "")) return hay.includes(" " + pc[1] + " ");
+      const c = norm(city); return !!c && hay.includes(" " + c + " ");
+    };
     const venueByTeam = (t: string) => { const a = words(t); if (!a.length) return null; let best: any = null, sc = 0; for (const v of lv || []) { const b = words(v.team); const n = a.filter(w => b.includes(w)).length; if (n > sc) { sc = n; best = v; } } return best; };
     const t0 = Date.now(); const out: any[] = [];
     for (const m of ms || []) {
@@ -513,11 +522,21 @@ Deno.serve(async (req) => {
       const auto = m.match_date >= AUTO;
       const origin = e?.origin === "work" && work ? "work" : "home";
       const src: any = origin === "work" ? work : home;
-      const calcKey = src ? origin + ": " + src.label + " | fastest" : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
+      // v7 (13/12/2026): «| fastest2» = sala presa dall'indirizzo della designazione, mai dalla sala abituale della squadra se è in un'altra città
+      // (caso LIGD-071 Tchalou a Chapelle-lez-Herlaimont calcolata verso la Beobank Arena di Thuillies: 22,5 km invece di 7,8). Cambiando la chiave si ricalcola tutto una volta.
+      const calcKey = src ? origin + ": " + src.label + " | fastest2" : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
       if (auto && src && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
         const qs = [v.address ? cleanAddr(v.address) + ", Belgium" : "", v.name && v.city ? v.name + ", " + v.city + ", Belgium" : "", v.city ? v.city + ", Belgium" : ""].filter(Boolean);
+        // 1) indirizzo esatto della designazione (o nome sala + città); 2) sala abituale della squadra di casa SOLO se è nella stessa città;
+        // 3) centro della città della designazione. Mai la sala abituale di un'altra città: la gara può essere giocata altrove.
         let g = qs.length ? await geocode(sb, qs.slice(0, 2)) : null;
-        if (!g) { const vt = venueByTeam(m.home_team); g = vt ? { lat: vt.lat, lng: vt.lng } : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null); }
+        if (!g) { const vt = venueByTeam(m.home_team); if (vt && sameCity(vt, v.city, v.address)) g = { lat: vt.lat, lng: vt.lng }; }
+        if (!g && v.city) g = await geocode(sb, [v.city + ", Belgium"]);
+        if (!g && e && e.home_label !== calcKey && e.km != null) {
+          // sala non trovata: meglio nessun km («calcolo non ancora possibile») che i km verso la sala sbagliata
+          await sb.from("vcbe_drive_expenses").update({ km: null, km_amount: null, home_label: null, updated_at: new Date().toISOString() }).eq("referee_id", me.id).eq("match_code", m.match_code).eq("match_date", m.match_date);
+          e = { ...e, km: null, km_amount: null, home_label: null };
+        }
         if (g) {
           let km1 = 0;
           try { const rs = await valhalla([{ lat: src.lat, lng: src.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
