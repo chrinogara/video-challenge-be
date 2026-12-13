@@ -2257,6 +2257,50 @@ body.vx-lock{overflow:hidden}
 .rp-opt.on{border-color:#2563EB;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
 .rp-code{font-weight:800;font-size:12.5px;letter-spacing:.02em;color:#2563EB}
 .rp-teams{font-size:13.5px;font-weight:600}
+
+/* 13/12/2026: «My match day» in Home – vetro scuro Arena Night con accento blu/verde */
+.mdwrap{margin-top:18px}
+.mdwrap[hidden]{display:none}
+.md{background:linear-gradient(160deg,rgba(59,130,246,.20),rgba(255,255,255,.03));border:1px solid rgba(96,165,250,.40);border-radius:18px;padding:14px 16px 16px;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px rgba(3,10,30,.35)}
+.md-live{color:#4ADE80;font-weight:800;letter-spacing:.06em}
+.md.md-live,.md.md-report{border-color:rgba(74,222,128,.5);background:linear-gradient(160deg,rgba(34,197,94,.18),rgba(255,255,255,.03))}
+.md-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.md-lab{font-family:var(--fd,inherit);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#93C5FD}
+.md-who{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-who svg{width:14px;height:14px;flex:0 0 auto}
+.md-when{font-family:var(--fd,inherit);font-weight:800;font-size:19px;margin-top:10px}
+.md-match{display:flex;flex-direction:column;margin-top:4px;gap:1px}
+.md-code{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#93C5FD;text-transform:uppercase}
+.md-match b{font-size:16px;line-height:1.3}
+.md-vs{font-size:14px;color:var(--muted)}
+.md-vs:before{content:"vs ";opacity:.7}
+.md-sc{margin-top:4px;font-weight:800;color:#F87171;font-size:13px}
+.md-arrive{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10)}
+.md-arrive span{font-size:13px;color:var(--muted)}
+.md-arrive b{font-family:var(--fd,inherit);font-size:22px;font-weight:800;color:#FDE047}
+.md-arrive small{font-size:12.5px;color:#93C5FD;margin-left:auto}
+.md-venue{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13.5px;line-height:1.4}
+.md-venue i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:4px;background:#22C55E;box-shadow:0 0 8px rgba(34,197,94,.7)}
+.md-venue.bad i{background:#EF4444;box-shadow:0 0 8px rgba(239,68,68,.7)}
+.md-venue.bad span{color:#FCA5A5}
+.md-ck{margin-top:12px;display:grid;gap:6px}
+.md-ckh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.md-ckh em{font-style:normal;color:#4ADE80;margin-left:4px}
+.md-ci{display:flex;align-items:flex-start;gap:10px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:8px 10px;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.4;cursor:pointer}
+.md-box{flex:0 0 auto;width:18px;height:18px;border-radius:5px;border:2px solid rgba(255,255,255,.45);margin-top:1px;position:relative}
+.md-ci.on{opacity:.7}.md-ci.on span:last-child{text-decoration:line-through}
+.md-ci.on .md-box{background:#22C55E;border-color:#22C55E}
+.md-ci.on .md-box:after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.md-rep{margin-top:12px;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.md-rep b{color:#4ADE80;font-size:15px}
+.md-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.md-act .btn{flex:1 1 100%}
+.md-b{flex:1 1 auto;text-align:center;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.md-b.live{background:#DC2626;border-color:#DC2626;color:#fff}
+.md-b2{background:rgba(34,197,94,.18);border-color:rgba(74,222,128,.5)}
+.md-ask p,.md-none p{margin:8px 0 10px;font-size:14px;color:var(--muted)}
+.md-ask select{width:100%;padding:10px 12px;border-radius:12px;font:inherit;font-size:14.5px}
+.md-link{background:none;border:0;color:#93C5FD;font:inherit;font-size:13.5px;font-weight:700;padding:8px 0 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2310,6 +2354,7 @@ body.vx-lock{overflow:hidden}
         
       </div>
     </div>
+    <div class="mdwrap" id="md_wrap" hidden></div>
     <div class="ntwrap" id="nt_wrap" hidden></div>
     <div class="block" style="margin-top:22px">
       <div class="tiles">
@@ -3696,6 +3741,7 @@ function setLang(l){
   if(typeof bkLang==="function")bkLang();
   if(typeof ntRender==="function")ntRender();
   if(typeof rpRender==="function")rpRender();
+  if(typeof mdRender==="function")mdRender();
 }
 
 /* "What's new". User rule 11/11/2026: every document, video or photo is NEW (small "New" tag on the item,
@@ -4203,6 +4249,7 @@ genbtn.addEventListener("click",async()=>{
       document.getElementById("okmsg").textContent=msg;
       const pb=document.getElementById("pdfbtn");if(j.pdf_url){pb.href=j.pdf_url;pb.style.display="";}else{pb.style.display="none";}
       saveReportToDrive(p,j);
+      if(typeof mdMarkSent==="function"&&typeof RP!=="undefined"&&RP.sel){mdMarkSent(RP.sel);mdRender();}
       if(typeof rpClearDraft==="function"){rpClearDraft();rpRender();}
       document.getElementById("output").classList.add("show");
       document.getElementById("output").scrollIntoView({behavior:"smooth"});
@@ -4886,6 +4933,7 @@ async function init(){
   fillRefs();fillTeams(league);fillCounts();setLang("en");renderDiag();loadIssueStatus().then(renderDiag);loadPrevIssues();
   if(typeof WM!=="undefined"&&WM.rows)renderWeekMatches();
   if(typeof rpInit==="function")rpInit();
+  if(typeof mdStart==="function")mdStart();
 }
 init();
 </script>
@@ -4994,6 +5042,103 @@ function rpInit(){
 Object.assign(T.en,{rp_found:"Your match was found and filled in:",rp_pick:"Which match is this report for?",rp_hint:"Date, league and host team come from your designation. You can still change them.",rp_draft:"Draft restored (last change {t}). Nothing was sent yet.",rp_new:"Start a new report"});
 Object.assign(T.fr,{rp_found:"Votre match a été trouvé et rempli :",rp_pick:"Pour quel match est ce rapport ?",rp_hint:"La date, la ligue et l'équipe à domicile viennent de votre désignation. Vous pouvez toujours les modifier.",rp_draft:"Brouillon restauré (dernière modification {t}). Rien n'a encore été envoyé.",rp_new:"Commencer un nouveau rapport"});
 Object.assign(T.nl,{rp_found:"Je wedstrijd is gevonden en ingevuld:",rp_pick:"Voor welke wedstrijd is dit rapport?",rp_hint:"Datum, reeks en thuisploeg komen uit je aanduiding. Je kunt ze nog wijzigen.",rp_draft:"Concept hersteld (laatste wijziging {t}). Er is nog niets verzonden.",rp_new:"Nieuw rapport beginnen"});
+</script>
+<script>
+/* ── 13/12/2026: «My match day» in Home ──
+   Scheda personale del Video Referee (nome ricordato dal modulo o da Drive, nessun login):
+   prossima gara (o gara appena finita), orario di arrivo (-1h30), stato dei problemi della sala,
+   checklist pre-gara con spunte salvate sul telefono, pulsanti Drive / Live streaming / Report.
+   Dati: designazioni pubbliche (WM.rows), stato sala (ISSUE_STATUS), dirette (WM.streams). */
+var MD={key:"vcbe_md_v1",tm:null};
+function mdName(){try{return localStorage.getItem("vcbe_rep_ref")||localStorage.getItem("vcbe_drive_name")||"";}catch(e){return "";}}
+function mdStore(){try{return JSON.parse(localStorage.getItem(MD.key)||"{}")||{};}catch(e){return {};}}
+function mdPut(o){try{localStorage.setItem(MD.key,JSON.stringify(o));}catch(e){}}
+function mdSent(m){
+  var k=m.match_code+"|"+m.match_date,st=mdStore();if((st.sent||{})[k])return true;
+  /* moduli pubblici anonimi: stessa squadra di casa inviato dopo l'inizio della gara (entro 3 giorni) */
+  var lg=m.gender==="F"?"Women":"Men",tn=(typeof rpTeamFor==="function")?rpTeamFor(m.home_team,lg):null;if(!tn)return false;
+  var s=wmStart(m)-3600000*2;/* margine per il fuso: created_at è UTC */
+  return (REPORTS||[]).some(function(r){var c=Date.parse(r.created_at||"");return r.host_team===tn&&c>=s&&c<=s+3*864e5;});
+}
+function mdMarkSent(m){if(!m)return;var st=mdStore();st.sent=st.sent||{};st.sent[m.match_code+"|"+m.match_date]=Date.now();mdPut(st);}
+function mdPickMatch(name){
+  if(!name||typeof WM==="undefined"||!WM.rows)return null;
+  var k=rpKey(name),now=wmNowBx();
+  var mine=WM.rows.filter(function(r){return r.video_referee&&rpKey(r.video_referee)===k;}).sort(function(a,b){return wmStart(a)-wmStart(b);});
+  /* gara finita da meno di 3 giorni e modulo non ancora inviato da questo telefono */
+  var done=mine.filter(function(r){var s=wmStart(r);return s+WM_DUR*60000<=now&&now-s<3*864e5&&!mdSent(r);}).pop();
+  if(done)return {m:done,mode:"report"};
+  var nx=mine.find(function(r){return wmStart(r)+WM_DUR*60000>now;});
+  if(nx&&wmStart(nx)-now<8*864e5)return {m:nx,mode:wmState(nx,now)==="live"?"live":"up"};
+  return null;
+}
+var MD_CK=["md_c1","md_c2","md_c3","md_c4"];
+function mdToggle(code,i){var st=mdStore();st.ck=st.ck||{};var a=st.ck[code]||[];a[i]=!a[i];st.ck[code]=a;mdPut(st);mdRender();}
+function mdSetName(v){try{if(v)localStorage.setItem("vcbe_rep_ref",v);else{localStorage.removeItem("vcbe_rep_ref");}}catch(e){}MD.edit=false;mdRender();}
+function mdReport(code,date){
+  go('report');
+  var n=mdName();if(n&&REFS.indexOf(n)>=0&&refSel.value!==n){refSel.value=n;}
+  if(typeof rpFind==="function")rpFind(false).then(function(){if(RP.matches.some(function(x){return x.match_code===code;}))rpPick(code);else rpRender();});
+}
+function mdWhen(m,now){
+  var s=wmStart(m),d=Math.round((Date.UTC(new Date(s).getUTCFullYear(),new Date(s).getUTCMonth(),new Date(s).getUTCDate())-Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth(),new Date(now).getUTCDate()))/864e5);
+  var day=d===0?t("md_today"):d===1?t("md_tomorrow"):new Date(s).toLocaleDateString(LANG==="fr"?"fr-BE":LANG==="nl"?"nl-BE":"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+  return day.charAt(0).toUpperCase()+day.slice(1)+(m.match_time?" · "+m.match_time:"");
+}
+function mdHM(ts){var d=new Date(ts);return ("0"+d.getUTCHours()).slice(-2)+":"+("0"+d.getUTCMinutes()).slice(-2);}
+function mdRender(){
+  var w=document.getElementById("md_wrap");if(!w)return;
+  var name=mdName(),known=name&&typeof REFS!=="undefined"&&REFS.indexOf(name)>=0;
+  if(!known||MD.edit){
+    if(!REFS||!REFS.length){w.hidden=true;return;}
+    w.hidden=false;
+    w.innerHTML='<div class="md md-ask"><div class="md-lab">'+esc(t("md_label"))+'</div><p>'+esc(t("md_ask"))+'</p><select onchange="mdSetName(this.value)"><option value="">'+esc(t("ph_ref"))+'</option>'+REFS.map(function(n){return '<option'+(n===name?' selected':'')+'>'+esc(n)+'</option>';}).join("")+'</select>'+(MD.edit?'<button type="button" class="md-link" onclick="MD.edit=false;mdRender()">'+esc(t("md_cancel"))+'</button>':'')+'</div>';
+    return;
+  }
+  var pk=mdPickMatch(name),now=wmNowBx();
+  var head='<div class="md-top"><span class="md-lab">'+esc(t("md_label"))+'</span><button type="button" class="md-who" onclick="MD.edit=true;mdRender()" aria-label="'+esc(t("md_change"))+'">'+esc(name)+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>';
+  if(!pk){
+    if(!WM.rows){w.hidden=true;return;}
+    w.hidden=false;w.innerHTML='<div class="md md-none">'+head+'<p>'+esc(t("md_none"))+'</p><button type="button" class="md-link" onclick="go(\'matches\')">'+esc(t("wm_btn"))+' →</button></div>';return;
+  }
+  var m=pk.m,s=wmStart(m),code=m.match_code,sc=wmScore(m);
+  var lg=m.gender==="F"?"Women":"Men",tn=rpTeamFor(m.home_team,lg),is=(typeof ISSUE_STATUS!=="undefined"&&ISSUE_STATUS&&tn)?ISSUE_STATUS[tn]:null;
+  var h='<div class="md md-'+pk.mode+'">'+head;
+  h+='<div class="md-when">'+(pk.mode==="live"?'<span class="md-live">● LIVE</span> ':'')+esc(mdWhen(m,now))+'</div>';
+  h+='<div class="md-match"><span class="md-code">'+esc(code)+' · '+esc(m.league||"")+'</span><b>'+esc(m.home_team)+'</b><span class="md-vs">'+esc(m.away_team)+'</span>'+(sc?'<span class="md-sc">'+esc(sc.status==="final"?t("wm_sc_final"):t("wm_sc_live"))+' '+(sc.sets_home||0)+' – '+(sc.sets_away||0)+'</span>':'')+'</div>';
+  if(pk.mode==="up"){
+    var arr=s-90*60000,left=arr-now;
+    h+='<div class="md-arrive"><span>'+esc(t("md_arrive"))+'</span><b>'+mdHM(arr)+'</b>'+(left>0&&left<36*3600000?'<small>'+esc(t("md_in").replace("{t}",left>=3600000?Math.floor(left/3600000)+" h "+("0"+Math.floor(left%3600000/60000)).slice(-2):Math.floor(left/60000)+" min"))+'</small>':'')+'</div>';
+  }
+  if(is){var open=(is.open_count||0)>0;h+='<div class="md-venue '+(open?'bad':'ok')+'"><i></i><span>'+esc(open?t("md_v_open").replace("{n}",is.open_count):t("md_v_ok"))+'</span></div>';}
+  if(pk.mode!=="report"){
+    var a=(mdStore().ck||{})[code]||[],nd=MD_CK.filter(function(x,i){return a[i];}).length;
+    h+='<div class="md-ck"><div class="md-ckh">'+esc(t("md_ck"))+' <em>'+nd+'/'+MD_CK.length+'</em></div>'+MD_CK.map(function(k,i){return '<button type="button" class="md-ci'+(a[i]?' on':'')+'" onclick="mdToggle(\''+esc(code)+'\','+i+')"><span class="md-box"></span><span>'+esc(t(k))+'</span></button>';}).join("")+'</div>';
+  }else{
+    h+='<div class="md-rep"><b>'+esc(t("md_rep_t"))+'</b><span>'+esc(t("md_rep_d"))+'</span></div>';
+  }
+  var sk=code+"|"+m.match_date,stream=WM.streams&&WM.streams[sk];
+  h+='<div class="md-act">';
+  if(pk.mode==="report")h+='<button type="button" class="btn accent" onclick="mdReport(\''+esc(code)+'\')">'+esc(t("hero_cta1").replace(/<[^>]+>/g,""))+'</button>';
+  else{
+    h+='<button type="button" class="md-b" onclick="go(\'drive\')">'+esc(t("md_drive"))+'</button>';
+    if(stream)h+='<a class="md-b'+(pk.mode==="live"?' live':'')+'" href="'+esc(LS_BASE+stream)+'" target="_blank" rel="noopener">'+esc(t("wm_ls"))+'</a>';
+    h+='<button type="button" class="md-b md-b2" onclick="mdReport(\''+esc(code)+'\')">'+esc(t("md_report"))+'</button>';
+  }
+  h+='</div></div>';
+  w.hidden=false;w.innerHTML=h;
+}
+function mdStart(){
+  mdRender();
+  if(typeof WM!=="undefined"&&!WM.rows&&typeof loadWeekMatches==="function")loadWeekMatches();
+  clearInterval(MD.tm);MD.tm=setInterval(function(){if(!document.hidden)mdRender();},60000);
+}
+Object.assign(T.en,{md_label:"My match day",md_ask:"Choose your name to see your next match here.",md_change:"Change name",md_none:"No designation for you in the next 7 days.",md_today:"today",md_tomorrow:"tomorrow",md_arrive:"Be at the venue by",md_in:"in {t}",md_v_open:"{n} open problem(s) at this venue – check the email you received before the match.",md_v_ok:"No known problem at this venue.",md_ck:"Before the match",md_c1:"Arrive 1h30 before the start",md_c2:"Camera Check on the club tablet",md_c3:"Test the Mid-Rally Bookmark with the scorer (BENCH mode)",md_c4:"After the match: delete the match from the system",md_rep_t:"Your match is over",md_rep_d:"Send the report now: date, league and host team are filled in for you.",md_drive:"Plan my drive",md_report:"Report",md_cancel:"Cancel"});
+Object.assign(T.fr,{md_label:"Mon jour de match",md_ask:"Choisissez votre nom pour voir ici votre prochain match.",md_change:"Changer de nom",md_none:"Aucune désignation pour vous dans les 7 prochains jours.",md_today:"aujourd'hui",md_tomorrow:"demain",md_arrive:"Être à la salle à",md_in:"dans {t}",md_v_open:"{n} problème(s) ouvert(s) dans cette salle – voir l'e-mail reçu avant le match.",md_v_ok:"Aucun problème connu dans cette salle.",md_ck:"Avant le match",md_c1:"Arriver 1h30 avant le début",md_c2:"Camera Check sur la tablette du club",md_c3:"Tester le Mid-Rally Bookmark avec le marqueur (mode BENCH)",md_c4:"Après le match : supprimer le match du système",md_rep_t:"Votre match est terminé",md_rep_d:"Envoyez le rapport maintenant : date, ligue et équipe à domicile sont déjà remplies.",md_drive:"Planifier mon trajet",md_report:"Rapport",md_cancel:"Annuler"});
+Object.assign(T.nl,{md_label:"Mijn wedstrijddag",md_ask:"Kies je naam om hier je volgende wedstrijd te zien.",md_change:"Naam wijzigen",md_none:"Geen aanduiding voor jou in de komende 7 dagen.",md_today:"vandaag",md_tomorrow:"morgen",md_arrive:"In de sporthal om",md_in:"over {t}",md_v_open:"{n} open probleem/problemen in deze sporthal – zie de e-mail die je voor de wedstrijd kreeg.",md_v_ok:"Geen gekend probleem in deze sporthal.",md_ck:"Voor de wedstrijd",md_c1:"1u30 voor het begin aanwezig",md_c2:"Camera Check op de tablet van de club",md_c3:"Mid-Rally Bookmark testen met de markeerder (BENCH-modus)",md_c4:"Na de wedstrijd: de wedstrijd uit het systeem verwijderen",md_rep_t:"Je wedstrijd is afgelopen",md_rep_d:"Stuur nu het rapport: datum, reeks en thuisploeg zijn al ingevuld.",md_drive:"Mijn rit plannen",md_report:"Rapport",md_cancel:"Annuleren"});
+/* ridisegna la scheda quando arrivano gare, dirette o stato delle sale */
+(function(){var a=renderWeekMatches;renderWeekMatches=function(){var r=a.apply(this,arguments);try{mdRender();}catch(e){}return r;};
+  var b=renderDiag;renderDiag=function(){var r=b.apply(this,arguments);try{mdRender();}catch(e){}return r;};})();
 </script>
 
 <script>
