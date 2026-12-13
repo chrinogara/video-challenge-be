@@ -3,7 +3,7 @@
 -- Motivo: dal 09/11/2026 la funzione vcbe-drive non riusciva più a geocodificare (nessuna nuova riga in cache)
 -- e le note spese usavano la sala abituale della squadra di casa: LIGD-071 a Chapelle-lez-Herlaimont
 -- veniva calcolata verso la Beobank Arena di Thuillies (22,5 km invece di 7,8).
--- Migration: vcbe_geo_fill_20261213. pg_cron job «vcbe-geo-fill» ogni 10 minuti.
+-- Migration: vcbe_geo_fill_20261213. pg_cron job «vcbe-geo-fill» ogni 2 minuti, 3 indirizzi per volta (migration vcbe_geo_fill_throttle_20261213).
 
 create table if not exists public.vcbe_geo_pending (
   q text primary key,
@@ -28,7 +28,7 @@ begin
   if city <> '' then return next trim(regexp_replace(city || ', Belgium', '\s+', ' ', 'g')); end if;
 end $$;
 
-create or replace function public.vcbe_geo_fill(p_max int default 20)
+create or replace function public.vcbe_geo_fill(p_max int default 3)
 returns jsonb language plpgsql security definer set search_path = public, net as $$
 declare r record; f jsonb; got int := 0; sent int := 0; rid bigint;
 begin
@@ -45,8 +45,10 @@ begin
               concat_ws(', ', f -> 'properties' ->> 'name', nullif(concat_ws(' ', f -> 'properties' ->> 'postcode', f -> 'properties' ->> 'city'), '')))
       on conflict (q) do nothing;
       delete from public.vcbe_geo_pending where q = r.q; got := got + 1;
+    elsif r.status_code = 200 then
+      update public.vcbe_geo_pending set req_id = null, tries = greatest(tries, 8) where q = r.q; -- risposta valida ma nessun risultato: non insistere
     else
-      update public.vcbe_geo_pending set req_id = null where q = r.q;
+      update public.vcbe_geo_pending set req_id = null where q = r.q; -- 503/429/timeout di Photon: si riprova più tardi
     end if;
   end loop;
   update public.vcbe_geo_pending set req_id = null where req_id is not null and last_try < now() - interval '15 minutes';
@@ -55,10 +57,10 @@ begin
     select distinct q.q from public.vcbe_assignments a cross join lateral public.vcbe_venue_geo_queries(a.venue) as q(q)
     where a.match_date >= current_date - 60
       and not exists (select 1 from public.vcbe_geo_cache c where c.q = q.q)
-      and not exists (select 1 from public.vcbe_geo_pending p where p.q = q.q and (p.req_id is not null or p.tries >= 5 or p.last_try > now() - interval '6 hours'))
-    limit greatest(1, least(p_max, 50))
+      and not exists (select 1 from public.vcbe_geo_pending p where p.q = q.q and (p.req_id is not null or p.tries >= 8 or p.last_try > now() - interval '20 minutes'))
+    limit greatest(1, least(p_max, 10))
   loop
-    rid := net.http_get('https://photon.komoot.io/api/', jsonb_build_object('q', r.q, 'limit', '3', 'lat', '50.6', 'lon', '4.5'));
+    rid := net.http_get('https://photon.komoot.io/api/', jsonb_build_object('q', r.q, 'limit', '3', 'lat', '50.6', 'lon', '4.5'), '{}'::jsonb, 15000);
     insert into public.vcbe_geo_pending (q, req_id, tries, last_try) values (r.q, rid, 1, now())
       on conflict (q) do update set req_id = excluded.req_id, tries = public.vcbe_geo_pending.tries + 1, last_try = now();
     sent := sent + 1;
@@ -68,4 +70,5 @@ end $$;
 
 revoke execute on function public.vcbe_geo_fill(int) from public, anon, authenticated;
 
-select cron.schedule('vcbe-geo-fill', '*/10 * * * *', $$select public.vcbe_geo_fill(20)$$);
+-- Photon risponde 503 e poi va in timeout se riceve decine di richieste insieme: 3 richieste ogni 2 minuti.
+select cron.schedule('vcbe-geo-fill', '*/2 * * * *', $$select public.vcbe_geo_fill(3)$$);
