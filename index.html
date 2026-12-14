@@ -3683,8 +3683,17 @@ function t(k){return T[LANG][k];}
 var DZ={rows:[],teams:null};
 function dzText(el){var c=el.cloneNode(true);c.querySelectorAll("br").forEach(function(b){b.replaceWith("\n");});c.querySelectorAll("p,div,li").forEach(function(b){b.append("\n");});return (c.textContent||"").replace(/ /g," ").split("\n").map(function(x){return x.replace(/\s+/g," ").trim();}).filter(Boolean);}
 function dzDecode(buf){var b=new Uint8Array(buf);var head=new TextDecoder("latin1").decode(b.slice(0,3000));var m=/charset\s*=\s*["']?([\w-]+)/i.exec(head);var cs=m?m[1].toLowerCase():"";
-  if(cs&&cs!=="utf-8"&&cs!=="utf8"){try{return new TextDecoder(cs).decode(b);}catch(_){}}
-  try{return new TextDecoder("utf-8",{fatal:true}).decode(b);}catch(_){return new TextDecoder("windows-1252").decode(b);}}
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(b);}catch(_){}
+  /* VolleyAdmin mixes UTF-8 with a few single Latin-1 bytes (e.g. POCKELÉ): keep valid UTF-8 sequences, read stray bytes as windows-1252 */
+  var u8=new TextDecoder("utf-8"),w=new TextDecoder("windows-1252"),out="",i=0,st=0,n=b.length,bad=0,good=0;
+  while(i<n){var c=b[i];if(c<0x80){i++;continue;}
+    var l=c>=0xF0&&c<0xF5?4:c>=0xE0?3:c>=0xC2&&c<0xE0?2:0,ok=l>0&&i+l<=n;
+    for(var k=1;ok&&k<l;k++)if((b[i+k]&0xC0)!==0x80)ok=false;
+    if(ok){good++;i+=l;}else{bad++;out+=u8.decode(b.subarray(st,i))+w.decode(b.subarray(i,i+1));i++;st=i;}}
+  out+=u8.decode(b.subarray(st));
+  if(good>=bad||cs==="utf-8"||cs==="utf8")return out;
+  if(cs){try{return new TextDecoder(cs).decode(b);}catch(_){}}
+  return w.decode(b);}
 function dzIso(d){var m=/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(d||"");if(m){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);}m=/(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?m[0]:null;}
 function dzMonday(iso){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
 function dzRoles(s){var out={},re=/\b(SR1|SR2|SR3|VIDEO|LR\d?|LJ\d?|SC|MRK|SCH|RS|TD|DT|SUP)\s*:\s*/gi,parts=[],m;while((m=re.exec(s))){parts.push({k:m[1].toUpperCase(),i:m.index,e:re.lastIndex});}
@@ -3718,7 +3727,7 @@ function dzParse(html){
     var date=dzIso(txt[1].join(" "));if(!date)return;
     var tm=/(\d{1,2})[:h.](\d{2})/.exec(txt[2].join(" "));
     var tt=dzTeams(txt[3]);
-    out.push({week_start:dzMonday(date),match_code:code.replace(/\s+/g,""),league:league||null,match_date:date,match_time:tm?("0"+tm[1]).slice(-2)+":"+tm[2]:null,home_team:tt.home,away_team:tt.away,teams_raw:tt.raw,venue:tt.venue||null,sr1:r.SR1||null,sr2:r.SR2||null,video_referee:r.VIDEO});
+    out.push({week_start:dzMonday(date),match_code:code.replace(/\s+/g,""),league:league?(league===league.toUpperCase()?league.toLowerCase().replace(/(^|[\s-])(\S)/g,function(a,x,y){return x+y.toUpperCase();}):league):null,match_date:date,match_time:tm?("0"+tm[1]).slice(-2)+":"+tm[2]:null,home_team:tt.home,away_team:tt.away,teams_raw:tt.raw,venue:tt.venue||null,sr1:r.SR1||null,sr2:r.SR2||null,video_referee:r.VIDEO});
   });
   return out;
 }
