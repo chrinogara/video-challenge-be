@@ -755,6 +755,11 @@ details.tr-more summary{cursor:pointer;font-weight:700;font-size:12.5px}
 .wm-st.live{color:#15803D}.wm-st.ended{color:var(--hint);font-weight:600}
 .wm-teams b{font-weight:700}.wm-teams .vs{color:var(--hint);margin:0 6px}
 .wm-vr{font-weight:600}
+.pg-sby{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:10px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;pointer-events:none}
+.pg-vsby{display:block;opacity:.85;font-style:italic}
+.cap .sby{display:block;font-weight:500;opacity:.8;font-size:.9em}
+.wm-sr{display:block;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+.wm-sr span{font-weight:700;color:var(--ink)}
 .wm-score{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:13px}
 .wm-score .sets{font-weight:800;font-size:14px;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.07);color:var(--ink);font-variant-numeric:tabular-nums}
 .wm-score.live .sets{background:#DC2626;color:#fff}
@@ -1732,6 +1737,9 @@ textarea.bk-in{min-height:140px;resize:vertical}
 .tile.tquiz .ic{flex:none;background:rgba(255,255,255,.16)!important;color:#fff!important;margin:0}
 .tile.tquiz .qzt-tx{flex:1;min-width:0}
 .tile.tquiz .go{color:#FDE68A;margin:0;flex:none}
+.tile.tchat{background:linear-gradient(120deg,#065F46,#059669)!important}
+.tile.tchat p{color:#D1FAE5}
+.tile.tchat .go{color:#FEF3C7}
 .qz-me{display:flex;align-items:center;gap:12px}
 .qz-me .dv-av{width:44px;height:44px;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:var(--fd);flex:none}
 .qz-me .tx{flex:1;min-width:0}.qz-me .tx b{display:block;font-size:15px}.qz-me .tx small{color:var(--muted);font-size:12.5px}
@@ -1891,6 +1899,8 @@ body.hm .tile h3{color:#fff}
 body.hm .tile p{color:var(--an-sub)}
 body.hm .tile .go{color:#93C5FD}
 body.hm .tile.tquiz{background:linear-gradient(120deg,rgba(37,99,235,.35),rgba(255,255,255,.06))!important}
+body.hm .tile.tchat{background:linear-gradient(120deg,rgba(16,185,129,.32),rgba(255,255,255,.06))!important}
+body.hm .tile.tchat .ic{color:#6EE7B7!important}
 body.hm .tile.tquiz .ic{background:rgba(255,255,255,.08)!important;border-radius:50%;width:44px;height:44px;justify-content:center;margin:0}
 body.hm .tile.tquiz .ic svg{width:24px!important;height:24px!important}
 body.hm .tilenew{background:linear-gradient(90deg,#FDE047,#F59E0B)!important;color:#3B2300!important;box-shadow:0 0 10px rgba(253,224,71,.45)!important}
@@ -2079,6 +2089,9 @@ body.vx-lock{overflow:hidden}
 .dgx-h{font-family:var(--fd);font-weight:700;font-size:19px;color:#F1F5FF;margin:18px 2px 10px;display:flex;align-items:center;gap:8px}
 .dgx-h i{font-style:normal;font-size:12px;font-weight:700;color:#C7D2FE;background:rgba(147,197,253,.16);border-radius:99px;padding:2px 9px}
 .dgx-row{background:rgba(23,52,111,.55);border:1px solid rgba(147,197,253,.22);border-radius:16px;margin:0 0 10px;overflow:hidden}
+.dgx-row.dgx-flash{animation:dgFlash 1.1s ease-in-out 3}
+@keyframes dgFlash{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 3px rgba(239,68,68,.95),0 0 18px rgba(239,68,68,.6)}}
+@media (prefers-reduced-motion:reduce){.dgx-row.dgx-flash{animation:none;box-shadow:0 0 0 3px rgba(239,68,68,.95)}}
 .dgx-top{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dgx-top .dgdot{margin:0;box-shadow:none;width:12px;height:12px}
 .dgx-ok{flex:none;color:#34D399;font-weight:800;font-size:17px;width:14px;text-align:center}
@@ -2324,6 +2337,11 @@ body.vx-lock{overflow:hidden}
         <div class="tile wide tquiz" onclick="go('quiz')">
           <div class="ic ic3d"><img src="icons/home-quiz.png?v=1" alt="" width="64" height="64" decoding="async"></div>
           <div class="qzt-tx"><span class="cntnew tilenew" id="nb_quiz" hidden></span><h3 data-i18n="qz_title">Quiz</h3><p data-i18n="qz_home_d">Video, photo and written situations: answer Yes or No with your Drive code.</p></div>
+          <div class="go"><span data-i18n="f_open">Open</span> &rarr;</div>
+        </div>
+        <div class="tile wide tquiz tchat" onclick="chatTileOpen()">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="26" height="26" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg></div>
+          <div class="qzt-tx"><span class="cntnew tilenew" id="dv_unread_c" hidden></span><h3 data-i18n="ch_title">Chat</h3><p data-i18n="ch_home_d">Messages, photos and voice notes between Video Referees. Sign in with your Drive code.</p></div>
           <div class="go"><span data-i18n="f_open">Open</span> &rarr;</div>
         </div>
       </div>
@@ -2873,6 +2891,7 @@ body.vx-lock{overflow:hidden}
                 <summary>+ <span data-i18n="m_addp">Add photos</span></summary>
                 <div class="aform">
                   <div class="field"><label for="p_team" data-i18n="p_team">Team folder</label><select id="p_team"></select></div>
+                  <div class="field"><label for="p_sentby" data-i18n="p_sentby_l">Sent by (optional)</label><input type="text" id="p_sentby" maxlength="120" list="p_sentby_dl" autocomplete="off"><datalist id="p_sentby_dl"></datalist></div>
                   <div class="field"><div class="hint" data-i18n="p_hint">Choose one or more photos (camera or gallery). They are resized automatically.</div>
                     <div class="psrc">
                       <label class="btn accent" for="p_cam">&#128247; <span data-i18n="p_cam">Take photo</span></label>
@@ -3268,7 +3287,7 @@ const PHOTO_CAT="Photo";
 function splitPhotos(){DOCS=DOCS.filter(d=>(d.cat||"")!==PHOTO_CAT);}
 /* Photos: table vcbe_photos (public read) + public bucket vcbe-photos; admin writes through the edge function vcbe-photos. */
 async function photoCall(action,payload){const res=await fetch(FN+"/vcbe-photos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({password:ADMIN_PW,action:action},payload||{}))});return res.json();}
-function setPhotos(rows){PHOTOS=(rows||[]).map(x=>({id:x.id,title:x.title,url:x.url,team:x.team||"",created_at:x.created_at,published:x.published}));renderPhotos();renderMngPhotos();}
+function setPhotos(rows){PHOTOS=(rows||[]).map(x=>({id:x.id,title:x.title,url:x.url,team:x.team||"",sent_by:x.sent_by||"",created_at:x.created_at,published:x.published}));renderPhotos();renderMngPhotos();}
 async function loadAdminPhotos(){try{const j=await photoCall("list",{});if(j&&j.ok)setPhotos(j.photos);}catch(e){}}
 var PREV_ISSUES=[]; /* open problems at the selected host team's venue (vcbe_open_issues_for_team) */
 
@@ -3372,7 +3391,8 @@ async function loadWeekMatches(force){
   if(!force&&WM.rows&&Date.now()-WM.at<120000){renderWeekMatches();if(Date.now()-WM.sat>50000)loadLiveScores();return;}
   WM.loading=true;
   if(!WM.rows){var el=document.getElementById("wm_list");if(el)el.innerHTML='<div class="wm-week"><div class="wm-empty">'+esc(t("wm_loading"))+'</div></div>';}
-  try{WM.rows=await rpc("vcbe_public_video_matches",{});WM.err=false;WM.at=Date.now();}
+  /* 20/12/2026: v2 restituisce anche primo e secondo arbitro (sr1, sr2); se non risponde si torna alla versione di prima */
+  try{try{WM.rows=await rpc("vcbe_public_video_matches_v2",{});}catch(e2){WM.rows=await rpc("vcbe_public_video_matches",{});}WM.err=false;WM.at=Date.now();}
   catch(e){WM.err=true;}
   WM.loading=false;renderWeekMatches();
   loadLiveScores();
@@ -3389,10 +3409,15 @@ function wmTable(list,now){
       +'<td class="wm-day">'+esc(wmFmt(r.match_date,{weekday:"short",day:"2-digit",month:"2-digit"}))+'</td>'
       +'<td class="wm-time">'+esc(r.match_time||"")+stHtml+'</td>'
       +'<td class="wm-teams"><b>'+esc(r.home_team||"")+'</b><span class="vs">–</span>'+esc(r.away_team||"")+wmScoreHtml(r)+wmStreamHtml(r,st)+'</td>'
-      +'<td class="wm-vr" data-l="'+esc(t("wm_h_vr"))+'">'+esc(r.video_referee||"")+'</td></tr>';
+      +'<td class="wm-vr" data-l="'+esc(t("wm_h_vr"))+'">'+esc(r.video_referee||"")+wmSrHtml(r)+'</td></tr>';
   });
   return h+'</tbody></table>';
 }
+/* 20/12/2026 (richiesta utente, pubblico): primo e secondo arbitro sotto il Video Referee; riga nascosta se manca il nome */
+function wmSrHtml(r){var h="";
+  if(r.sr1)h+='<small class="wm-sr"><span>'+esc(t("wm_sr1"))+'</span> '+esc(r.sr1)+'</small>';
+  if(r.sr2)h+='<small class="wm-sr"><span>'+esc(t("wm_sr2"))+'</span> '+esc(r.sr2)+'</small>';
+  return h;}
 function wmWeekCard(ws,list,now,cur){
   var we=wmAddDays(ws,6),live=list.filter(function(r){return wmState(r,now)==="live";}).length;
   var rng=wmFmt(ws,{day:"numeric",month:"short"})+" – "+wmFmt(we,{day:"numeric",month:"short",year:"numeric"});
@@ -3956,11 +3981,16 @@ var PH_TEAM=null,PH_VIEW=[];
 function phTeamGroups(){
   var known={},groups=[];
   [["Men","o_men"],["Women","o_women"]].forEach(function(g){var l=(TEAMS[g[0]]||[]).slice();l.forEach(function(n){known[n]=1;});groups.push({label:t(g[1]),teams:l});});
+  known[PH_REFS]=1;groups.push({label:t("p_refs"),teams:[PH_REFS]});
   var other=[];PHOTOS.forEach(function(p){if(p.team&&!known[p.team]&&other.indexOf(p.team)<0)other.push(p.team);});
   if(other.length)groups.push({label:t("p_other"),teams:other.sort()});
   return groups;
 }
-function phTeamName(team){return team?team:t("p_general");}
+/* 20/12/2026 (richiesta utente): cartella fissa «Referees» per le foto inviate dagli arbitri (vcbe_photos.team = "Referees"),
+   pubblica come le altre; colonna sent_by = chi l'ha inviata, mostrata come «Photo sent by …». */
+var PH_REFS="Referees";
+function phSentBy(p){var n=(p&&p.sent_by||"").trim();return n?t("p_sent_by").replace("{n}",n):"";}
+function phTeamName(team){return team===PH_REFS?t("p_refs"):(team?team:t("p_general"));}
 function phOf(team){return PHOTOS.filter(function(p){return (p.team||"")===team;});}
 function renderPhotos(){admCount("libphotos",PHOTOS.length);if(typeof pgRefresh==="function")setTimeout(pgRefresh,0);if(typeof fillPhotoTeams==="function")fillPhotoTeams(document.getElementById("p_team"));setHeadNew("hn_libphotos",PHOTOS);
   const el=document.getElementById("phgrid");if(!el)return;el.innerHTML="";
@@ -3976,7 +4006,7 @@ function renderPhotos(){admCount("libphotos",PHOTOS.length);if(typeof pgRefresh=
     if(!list.length){g.innerHTML='<div class="empty">'+t("p_folder_empty")+'</div>';return;}
     list.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.className="ph";
       const nb=isRecent(p.created_at)?newBadge():'';
-      b.innerHTML='<img loading="lazy" src="'+esc(p.url)+'" alt="'+esc(p.title||"")+'">'+nb+(phCap(p)?'<span class="cap">'+esc(phCap(p))+'</span>':'');
+      b.innerHTML='<img loading="lazy" src="'+esc(p.url)+'" alt="'+esc(p.title||"")+'">'+nb+((phCap(p)||phSentBy(p))?'<span class="cap">'+esc(phCap(p))+(phSentBy(p)?'<small class="sby">'+esc(phSentBy(p))+'</small>':'')+'</span>':'');
       b.addEventListener("click",function(){openLightbox(i,list);});if(ADMIN_PW)phDragInit(b,p);g.appendChild(b);});
     return;
   }
@@ -3993,7 +4023,7 @@ function renderPhotos(){admCount("libphotos",PHOTOS.length);if(typeof pgRefresh=
 }
 function phCap(p){var x=(p&&p.title||"").trim();return x===PHOTO_CAT?"":x;}
 var LBX_I=0;
-function lbxShow(){var p=PH_VIEW[LBX_I];if(!p)return;document.getElementById("lbx_img").src=p.url;document.getElementById("lbx_img").alt=phCap(p);document.getElementById("lbx_title").textContent=phCap(p);document.getElementById("lbx_dl").href=p.url;document.getElementById("lbx_n").textContent=(LBX_I+1)+" / "+PH_VIEW.length;var many=PH_VIEW.length>1;document.getElementById("lbx_prev").style.display=many?"":"none";document.getElementById("lbx_next").style.display=many?"":"none";}
+function lbxShow(){var p=PH_VIEW[LBX_I];if(!p)return;document.getElementById("lbx_img").src=p.url;document.getElementById("lbx_img").alt=phCap(p);document.getElementById("lbx_title").textContent=phCap(p)+(phSentBy(p)?" · "+phSentBy(p):"");document.getElementById("lbx_dl").href=p.url;document.getElementById("lbx_n").textContent=(LBX_I+1)+" / "+PH_VIEW.length;var many=PH_VIEW.length>1;document.getElementById("lbx_prev").style.display=many?"":"none";document.getElementById("lbx_next").style.display=many?"":"none";}
 function openLightbox(i,list){PH_VIEW=list||PHOTOS;LBX_I=i;lbxShow();var l=document.getElementById("lbx");l.classList.add("show");l.setAttribute("aria-hidden","false");}
 function closeLightbox(){var l=document.getElementById("lbx");l.classList.remove("show");l.setAttribute("aria-hidden","true");document.getElementById("lbx_img").src="";}
 function lbxStep(d){if(!PH_VIEW.length)return;LBX_I=(LBX_I+d+PH_VIEW.length)%PH_VIEW.length;lbxShow();}
@@ -4035,6 +4065,7 @@ function mngPhotoRow(p){const i=PHOTOS.indexOf(p);const r=document.createElement
   phDragInit(r,p,r.querySelector(".pdrag"));
   r.querySelector("[data-ren]").addEventListener("click",async()=>{const nt=prompt(t("p_rename"),p.title||"");if(nt==null||!nt.trim()||nt.trim()===p.title)return;const j=await photoCall("rename",{id:p.id,title:nt.trim()});if(!(j&&j.ok))alert(t("adm_error")+": "+((j&&j.error)||""));loadAdminPhotos();});
   r.querySelector("[data-del]").addEventListener("click",async()=>{if(!confirm(t("p_del_confirm")))return;const j=await photoCall("delete",{id:p.id});if(!(j&&j.ok))alert(t("adm_error")+": "+((j&&j.error)||""));loadAdminPhotos();});
+  var sb=r.querySelector(".sub");if(sb&&phSentBy(p))sb.textContent+=" · "+phSentBy(p);
   return r;}
 /* Move: the list updates at once, the server is called, then the list is reloaded (error = alert + reload). */
 async function movePhoto(p,team){team=team||"";if((p.team||"")===team)return;var old=p.team;p.team=team;renderMngPhotos();renderPhotos();
@@ -4294,6 +4325,11 @@ document.getElementById("add_doc").addEventListener("click",async()=>{
 });
 
 var P_SEL=[];
+function phSentInput(){var e=document.getElementById("p_sentby");return e?(e.value||"").trim():"";}
+/* suggerimenti del campo «Sent by»: nomi di vcbe_referees in forma «Nome Cognome» */
+function phSentList(){var dl=document.getElementById("p_sentby_dl");if(!dl||dl.childNodes.length)return;
+  rest("vcbe_referees?select=name&active=eq.true&order=name").then(function(rs){(rs||[]).forEach(function(r){var w=String(r.name||"").split(" ");var nm=w.length>1?w.slice(1).concat(w[0]).map(function(x){return x.charAt(0)+x.slice(1).toLowerCase();}).join(" "):r.name;var o=document.createElement("option");o.value=nm;dl.appendChild(o);});}).catch(function(){});}
+setTimeout(phSentList,3000);
 /* Team folder choice (General + teams of vcbe_teams, Men / Women). */
 function fillPhotoTeams(sel,val){if(!sel)return;var cur=val!=null?val:sel.value;sel.innerHTML="";
   var cnt=function(n){return PHOTOS.filter(function(p){return (p.team||"")===n;}).length;};
@@ -4320,7 +4356,7 @@ document.getElementById("p_cam").addEventListener("change",async function(){
   const st=document.getElementById("p_status"),team=document.getElementById("p_team").value,title=phAutoTitle(team);
   st.style.color="var(--muted)";st.textContent=t("p_uploading").replace("{i}",1).replace("{n}",1);
   try{const im=await shrinkImage(f);
-    const j=await photoCall("add",{title:title,team:team,file_base64:await blobToB64(im.blob),file_name:im.name,content_type:im.type||"image/jpeg",width:im.w||null,height:im.h||null});
+    const j=await photoCall("add",{title:title,team:team,sent_by:phSentInput(),file_base64:await blobToB64(im.blob),file_name:im.name,content_type:im.type||"image/jpeg",width:im.w||null,height:im.h||null});
     if(j&&j.ok){PH_OPEN[team]=true;await loadAdminPhotos();st.style.color="var(--ok)";st.textContent=t("p_cam_ok").replace("{f}",phTeamName(team));}
     else{P_SEL.push({file:f,title:title});renderPhotoSel();st.style.color="var(--bad)";st.textContent=t("p_fail").replace("{list}",title+(j&&j.error?" ("+j.error+")":""));}
   }catch(e){P_SEL.push({file:f,title:title});renderPhotoSel();st.style.color="var(--bad)";st.textContent=t("p_fail").replace("{list}",title);}
@@ -4340,7 +4376,7 @@ document.getElementById("add_pho").addEventListener("click",async function(){
   for(let i=0;i<list.length;i++){const it=list[i];
     st.style.color="var(--muted)";st.textContent=t("p_uploading").replace("{i}",i+1).replace("{n}",list.length);
     try{const im=await shrinkImage(it.file);
-      PH_OPEN[document.getElementById("p_team").value]=true;const j=await photoCall("add",{title:it.title.trim(),team:document.getElementById("p_team").value,file_base64:await blobToB64(im.blob),file_name:im.name,content_type:im.type||"image/jpeg",width:im.w||null,height:im.h||null});
+      PH_OPEN[document.getElementById("p_team").value]=true;const j=await photoCall("add",{title:it.title.trim(),team:document.getElementById("p_team").value,sent_by:phSentInput(),file_base64:await blobToB64(im.blob),file_name:im.name,content_type:im.type||"image/jpeg",width:im.w||null,height:im.h||null});
       if(j&&j.ok)ok++;else{bad.push(it.title.trim()+(j&&j.error?" ("+j.error+")":""));left.push(it);}
     }catch(e){bad.push(it.title.trim());left.push(it);}
   }
@@ -4863,7 +4899,7 @@ async function init(){
   try{const r=await rest("vcbe_referees?select=name&active=eq.true&order=sort_order");if(r.length)REFS=r.map(x=>x.name);}catch(e){}
   try{const tm=await rest("vcbe_teams?select=name,league&active=eq.true&order=name");if(tm.length){TEAMS={Men:[],Women:[]};tm.forEach(x=>{(TEAMS[x.league]=TEAMS[x.league]||[]).push(x.name);});}}catch(e){}
   /* 11/11/2026: i documenti sono in «Documents» (ex Books, tabella vcbe_books); vcbe_documents non è più mostrata. */
-  try{const ph=await rest("vcbe_photos?select=id,title,url,team,created_at,published&published=eq.true&order=sort_order,created_at.desc");PHOTOS=ph.map(x=>({id:x.id,title:x.title,url:x.url,team:x.team||"",created_at:x.created_at}));}catch(e){}
+  try{const ph=await rest("vcbe_photos?select=id,title,url,team,sent_by,created_at,published&published=eq.true&order=sort_order,created_at.desc");PHOTOS=ph.map(x=>({id:x.id,title:x.title,url:x.url,team:x.team||"",sent_by:x.sent_by||"",created_at:x.created_at}));}catch(e){}
   try{const v=await rest("vcbe_videos?select=*&published=eq.true&order=sort_order");VIDEOS=v.map(vidMap);}catch(e){}
   await loadReports();
   fillRefs();fillTeams(league);fillCounts();setLang("en");renderDiag();loadIssueStatus().then(renderDiag);loadPrevIssues();loadWeekMatches();
@@ -4931,6 +4967,7 @@ function openLib(id){PH_TEAM=null;id='col_libvids'; /* Library tolta il 25/11/20
   if(id==='col_libvids'){var c=document.getElementById(id);if(c)c.classList.remove('collapsed');if(typeof renderVideos==='function')renderVideos();try{window.scrollTo(0,0);}catch(e){}}
 }
 function go(p){
+  if(p!=='drive'&&typeof CH!=='undefined')CH.pending=false;
   if(p==='books'){if(typeof bkOpen==='function')bkOpen();return;}
   if(p==='photos'){if(typeof pgOpen==='function')pgOpen();return;}
   document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('active',s.dataset.page===p);});
@@ -5197,7 +5234,7 @@ async function dvLogin(){
   var b=dvGet("dv_login_btn");b.disabled=true;var old=b.innerHTML;b.innerHTML='<span class="dv-spin"></span>'+esc(dvT("dv_signing"));
   try{
     var j=await dvCall("login",{name:name,code:code,keep:DV.keep});
-    if(j.ok){dvSaveToken(j.token,DV.keep);try{localStorage.setItem("vcbe_drive_name",name);}catch(e){}dvGet("dv_code").value="";DV.name=j.name;dvShow("loading");var m=await dvCall("me");DV.myId=(m&&m.id)||DV.myId;DV.home=(m&&m.home)||null;DV.matches=(m&&m.matches)||[];dvRenderHome();dvShow("menu");dvFixCoords();}
+    if(j.ok){dvSaveToken(j.token,DV.keep);try{localStorage.setItem("vcbe_drive_name",name);}catch(e){}dvGet("dv_code").value="";DV.name=j.name;dvShow("loading");var m=await dvCall("me");DV.myId=(m&&m.id)||DV.myId;DV.home=(m&&m.home)||null;DV.matches=(m&&m.matches)||[];dvRenderHome();dvShow("menu");dvFixCoords();chatAfterLogin();}
     else{var r=j.reason;dvLoginErr(r==="wrong"?dvT("dv_e_wrong",{n:j.left}):r==="locked"?dvT("dv_e_locked",{n:j.minutes||15}):r==="inactive"?dvT("dv_e_inactive"):r==="no_code"?dvT("dv_e_nocode"):r==="no_name"?dvT("dv_e_name"):dvT("dv_e_net"));}
   }catch(e){dvLoginErr(dvT("dv_e_net"));}
   b.disabled=false;b.innerHTML=old;
@@ -5738,7 +5775,7 @@ function dvSeenKey(c){return "vcbe_dv_seen_"+c;}
 function dvSeen(c){try{return localStorage.getItem(dvSeenKey(c))||"";}catch(e){return "";}}
 function dvSetSeen(c,iso){try{if(iso&&iso>dvSeen(c))localStorage.setItem(dvSeenKey(c),iso);}catch(e){}}
 function dvUnreadCount(convs){return (convs||[]).filter(function(c){return c.last_in&&c.last_in>dvSeen(c.id);}).length;}
-function dvUnreadShow(n){["dv_unread_h","dv_unread_n","dv_unread_m","dv_unread_t"].forEach(function(id){var e=dvGet(id);if(e){e.hidden=!n;e.textContent=n>9?"9+":String(n);}});}
+function dvUnreadShow(n){["dv_unread_h","dv_unread_n","dv_unread_m","dv_unread_t","dv_unread_c"].forEach(function(id){var e=dvGet(id);if(e){e.hidden=!n;e.textContent=n>9?"9+":String(n);}});}
 async function dvUnreadPoll(){clearTimeout(dvUnreadPoll._t);if(!DV.token)return;
   try{var j=await dvCall("chat_convs");if(j&&j.ok){DVP.convs=j.convs;DVP.refs=j.referees||[];dvUnreadShow(dvUnreadCount(j.convs));}}catch(e){}
   var vis=document.visibilityState==="visible"&&(DV.nav||(dvGet("page-drive")&&dvGet("page-drive").classList.contains("active")));
@@ -6485,7 +6522,7 @@ function pgCoverUrl(team,w){var x=PG_TEAM_IMG[team];return x&&x[0]?pgHub(x[0],w|
 function pgLogoUrl(team){var x=PG_TEAM_IMG[team];return x&&x[1]?pgHub(x[1],160):"";}
 function pgIni(team){var w=String(team||"?").replace(/[^A-Za-zÀ-ÿ ]/g," ").split(/\s+/).filter(function(x){return x.length>2&&!/^(volley|vc|vt|team|thuismakers|damesvolley|de|het)$/i.test(x);});return ((w[0]||"?")[0]+((w[1]||"")[0]||"")).toUpperCase();}
 function pgCss(u){return "url('"+String(u).replace(/'/g,"%27")+"')";}
-function pgName(team){return team?team:pgT("pg_general");}
+function pgName(team){return team===PH_REFS?t("p_refs"):(team?team:pgT("pg_general"));}
 function pgLoadSt(){var s=null;try{s=JSON.parse(localStorage.getItem("vcbe_pg_v1")||"null");}catch(e){}PG.st=s&&typeof s==="object"?s:{};PG.st.fav=PG.st.fav||{};PG.st.recent=PG.st.recent||[];}
 function pgSaveSt(){try{localStorage.setItem("vcbe_pg_v1",JSON.stringify(PG.st));}catch(e){}}
 function pgIsFav(id){return !!(PG.st&&PG.st.fav[id]);}
@@ -6563,7 +6600,7 @@ function pgGridHtml(list,ctx){if(!list.length)return "";var out="",cur=null,days
   list.forEach(function(p){var k=pgDayKey(p.created_at);(days[k]=days[k]||[]).push(p);});
   Object.keys(days).sort().reverse().forEach(function(k){var ps=days[k];var allOn=PG.sel&&ps.every(function(p){return PG.sel[p.id];});
     out+='<div class="pg-day"><button type="button" class="ck'+(allOn?' on':'')+'" data-day="'+k+'" aria-label="select"></button>'+esc(pgDayLabel(k))+(ctx==="all"?'':'')+'</div><div class="pg-grid">';
-    ps.forEach(function(p){out+='<button type="button" class="pg-th'+(PG.sel&&PG.sel[p.id]?' on':'')+'" data-ph="'+esc(p.id)+'" data-ctx="'+esc(ctx)+'"><img loading="lazy" src="'+esc(p.url)+'" alt="'+esc(phCap(p))+'"><span class="ck"></span>'+(pgIsFav(p.id)?'<span class="fv">'+pgI("heartf")+'</span>':'')+(isRecent(p.created_at)?'<span class="nw">'+esc(t("new_tag"))+'</span>':'')+'</button>';});
+    ps.forEach(function(p){out+='<button type="button" class="pg-th'+(PG.sel&&PG.sel[p.id]?' on':'')+'" data-ph="'+esc(p.id)+'" data-ctx="'+esc(ctx)+'"><img loading="lazy" src="'+esc(p.url)+'" alt="'+esc(phCap(p))+'"><span class="ck"></span>'+(pgIsFav(p.id)?'<span class="fv">'+pgI("heartf")+'</span>':'')+(isRecent(p.created_at)?'<span class="nw">'+esc(t("new_tag"))+'</span>':'')+(p.sent_by?'<span class="pg-sby">'+esc(phSentBy(p))+'</span>':'')+'</button>';});
     out+='</div>';});
   return out;}
 function pgCtxList(ctx){if(ctx==="all")return pgAll();if(ctx==="fav")return pgAll().filter(function(p){return pgIsFav(p.id);});if(ctx==="recent")return pgRecentList();if(ctx==="search")return pgSearchList();if(ctx&&ctx.indexOf("a:")===0)return pgOf(ctx.slice(2));return pgAll();}
@@ -6582,10 +6619,11 @@ function pgAlbumCard(team,g){var ps=pgOf(team),cov=pgCoverUrl(team,500)||(ps[0]&
 function pgCollHtml(){var fav=pgAll().filter(function(p){return pgIsFav(p.id);}).length,rec=pgRecentList().length;
   var h='<div class="pg-chips"><button type="button" class="pg-chip" data-al="__fav">'+pgI("heart")+'<span>'+esc(pgT("pg_fav"))+'<small>'+esc(pgCountTxt(fav))+'</small></span></button><button type="button" class="pg-chip" data-al="__recent">'+pgI("clock")+'<span>'+esc(pgT("pg_recent"))+'<small>'+esc(pgCountTxt(rec))+'</small></span></button></div>';
   h+='<div class="pg-h">'+esc(pgT("pg_albums"))+'<small>'+esc(pgCountTxt(PHOTOS.length))+'</small></div>';
-  h+='<div class="pg-seg">'+[["all","pg_all"],["men","pg_men"],["women","pg_women"]].map(function(s){return '<button type="button" class="'+(PG.seg===s[0]?'on':'')+'" data-seg="'+s[0]+'">'+esc(pgT(s[1]))+'</button>';}).join("")+'</div>';
-  var teams=pgTeamsOf(PG.seg);
+  h+='<div class="pg-seg">'+[["all","pg_all"],["men","pg_men"],["women","pg_women"],["refs","p_refs"]].map(function(s){return '<button type="button" class="'+(PG.seg===s[0]?'on':'')+'" data-seg="'+s[0]+'">'+esc(pgT(s[1]))+'</button>';}).join("")+'</div>';
+  var teams=PG.seg==="refs"?[]:pgTeamsOf(PG.seg);
   h+='<div class="pg-albums">'+teams.map(function(x){return pgAlbumCard(x.n,x.g);}).join("");
-  if(PG.seg==="all"){var known={};pgTeamsOf("all").forEach(function(x){known[x.n]=1;});var other=[];(PHOTOS||[]).forEach(function(p){if(p.team&&!known[p.team]&&other.indexOf(p.team)<0)other.push(p.team);});other.sort().forEach(function(n){h+=pgAlbumCard(n,"");});
+  if(PG.seg==="all"||PG.seg==="refs")h+=pgAlbumCard(PH_REFS,"");
+  if(PG.seg==="all"){var known={};known[PH_REFS]=1;pgTeamsOf("all").forEach(function(x){known[x.n]=1;});var other=[];(PHOTOS||[]).forEach(function(p){if(p.team&&!known[p.team]&&other.indexOf(p.team)<0)other.push(p.team);});other.sort().forEach(function(n){h+=pgAlbumCard(n,"");});
     if(pgOf("").length)h+=pgAlbumCard("","");}
   return h+'</div>';}
 function pgAlbumHtml(a){var list,title,sub,cov="",lg="",ctx;
@@ -6676,7 +6714,7 @@ async function pgUpload(files,team){if(!ADMIN_PW||!files||!files.length)return;v
   for(var i=0;i<n;i++){pgToast(pgT("pg_uploading",{i:i+1,n:n}),60000);try{var im=await shrinkImage(files[i]);var j=await photoCall("add",{title:phAutoTitle(team),team:team,file_base64:await blobToB64(im.blob),file_name:im.name,content_type:im.type||"image/jpeg",width:im.w||null,height:im.h||null});if(j&&j.ok)ok++;}catch(e){}}
   pgBusy(false);await loadAdminPhotos();pgToast(ok?pgT("pg_uploaded",{n:ok,f:pgName(team)}):pgT("pg_err"));}
 function pgMoveSheet(ids){if(!ADMIN_PW||!ids.length)return;var cur=ids.length===1?(pgBy(ids[0])||{}).team||"":null;
-  var rows=[{n:"",g:""}].concat(pgTeamsOf("all"));
+  var rows=[{n:"",g:""}].concat(pgTeamsOf("all"),[{n:PH_REFS,g:""}]);
   var h='<h3>'+esc(pgT("pg_move"))+'</h3>'+rows.map(function(x){var lg=pgLogoUrl(x.n);return '<button type="button" class="pg-mrow'+(cur===x.n?' cur':'')+'" data-to="'+esc(x.n)+'"><i'+(lg?' style="background-image:'+esc(pgCss(lg))+'"':'')+'>'+(lg?'':esc(x.n?pgIni(x.n):"·"))+'</i>'+esc(pgName(x.n))+'<small>'+pgOf(x.n).length+'</small></button>';}).join("");
   pgSheet(h,function(box){box.querySelectorAll("[data-to]").forEach(function(b){b.addEventListener("click",async function(){var to=b.getAttribute("data-to");pgSheetClose();pgBusy(true);var bad=0;
     for(var i=0;i<ids.length;i++){var p=pgBy(ids[i]);if(!p||(p.team||"")===to)continue;try{var j=await photoCall("set_team",{id:p.id,team:to});if(!(j&&j.ok))bad++;}catch(e){bad++;}}
@@ -6695,7 +6733,7 @@ function pgView(list,i){PG.vlist=list;PG.vi=i;var w=pgG("pg_vw");w.hidden=false;
 function pgViewClose(){pgG("pg_vw").hidden=true;pgG("pg_vimg").src="";pgRender();}
 function pgStep(d){if(PG.vlist.length<2)return;PG.vi=(PG.vi+d+PG.vlist.length)%PG.vlist.length;pgViewShow();}
 function pgViewShow(){var p=PG.vlist[PG.vi];if(!p)return;PG.z={s:1,x:0,y:0};var img=pgG("pg_vimg");img.style.transform="";img.src=p.url;img.alt=phCap(p);
-  var d=new Date(p.created_at);pgG("pg_vtt").innerHTML='<b>'+esc(phCap(p)||pgName(p.team))+'</b><small>'+esc(isNaN(d)?"":d.toLocaleDateString(pgLoc(),{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(pgLoc(),{hour:"2-digit",minute:"2-digit"}))+'</small>';
+  var d=new Date(p.created_at);pgG("pg_vtt").innerHTML='<b>'+esc(phCap(p)||pgName(p.team))+'</b><small>'+esc(isNaN(d)?"":d.toLocaleDateString(pgLoc(),{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(pgLoc(),{hour:"2-digit",minute:"2-digit"}))+'</small>'+(p.sent_by?'<small class="pg-vsby">'+esc(phSentBy(p))+'</small>':'');
   var fav=pgIsFav(p.id);var fb=pgG("pg_vfav");fb.innerHTML=pgI(fav?"heartf":"heart");fb.classList.toggle("fav-on",fav);fb.title=fav?pgT("pg_favrm"):pgT("pg_favadd");
   var many=PG.vlist.length>1;pgG("pg_vl").style.visibility=pgG("pg_vr").style.visibility=many?"visible":"hidden";
   var b='<button type="button" onclick="pgShareUrl(\'\',pgPhotoLink(PG.vlist[PG.vi]))">'+pgI("share")+esc(pgT("pg_share"))+'</button><button type="button" onclick="pgEdOpen()">'+pgI("edit")+esc(pgT("pg_edit"))+'</button><button type="button" onclick="pgInfo()">'+pgI("info")+esc(pgT("pg_info"))+'</button><button type="button" onclick="pgDownload(PG.vlist[PG.vi])">'+pgI("dl")+esc(pgT("pg_dl"))+'</button>';
@@ -6705,13 +6743,16 @@ function pgVFav(){var p=PG.vlist[PG.vi];if(!p)return;pgToggleFav([p.id],!pgIsFav
 function pgInfo(){var p=PG.vlist[PG.vi];if(!p)return;var img=pgG("pg_vimg"),d=new Date(p.created_at),lg=pgLogoUrl(p.team||"");
   var h='<h3>'+esc(pgT("pg_i_details"))+'</h3>';
   h+='<div class="pg-irow">'+pgI("txt")+'<div>'+esc(phCap(p)||"—")+'<small>'+esc(pgT("pg_i_title"))+'</small></div></div>';
+  if(p.sent_by)h+='<div class="pg-irow">'+pgI("txt")+'<div>'+esc(p.sent_by)+'<small>'+esc(t("p_sentby_i"))+'</small></div></div>';
   h+='<div class="pg-irow">'+pgI("cal")+'<div>'+esc(isNaN(d)?"—":d.toLocaleDateString(pgLoc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'<small>'+esc(isNaN(d)?"":d.toLocaleTimeString(pgLoc(),{hour:"2-digit",minute:"2-digit"}))+'</small></div></div>';
   h+='<button type="button" class="pg-irow" style="width:100%;text-align:left" data-goal="'+esc(p.team||"")+'">'+(lg?'<span class="lg" style="background-image:'+esc(pgCss(lg))+'"></span>':pgI("folder"))+'<div>'+esc(pgName(p.team||""))+'<small>'+esc(pgT("pg_i_album"))+'</small></div></button>';
   if(img.naturalWidth)h+='<div class="pg-irow">'+pgI("img")+'<div>'+img.naturalWidth+' × '+img.naturalHeight+'<small>'+esc(pgT("pg_i_size"))+'</small></div></div>';
-  if(ADMIN_PW)h+='<div class="pg-btnrow" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="pg-btn ghost" data-adm="ren">'+esc(pgT("pg_rename"))+'</button><button type="button" class="pg-btn ghost" data-adm="mv">'+esc(pgT("pg_move"))+'</button></div>';
+  if(ADMIN_PW)h+='<div class="pg-btnrow" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="pg-btn ghost" data-adm="ren">'+esc(pgT("pg_rename"))+'</button><button type="button" class="pg-btn ghost" data-adm="mv">'+esc(pgT("pg_move"))+'</button><button type="button" class="pg-btn ghost" data-adm="sby">'+esc(t("p_sentby_set"))+'</button></div>';
   pgSheet(h,function(box){var g=box.querySelector("[data-goal]");g.addEventListener("click",function(){pgSheetClose();pgG("pg_vw").hidden=true;PG.tab="coll";PG.album=g.getAttribute("data-goal");pgRender();pgG("pg_view").scrollTop=0;});
     var r=box.querySelector('[data-adm="ren"]');if(r)r.addEventListener("click",function(){pgRename(p);});
-    var m=box.querySelector('[data-adm="mv"]');if(m)m.addEventListener("click",function(){pgMoveSheet([p.id]);});});}
+    var m=box.querySelector('[data-adm="mv"]');if(m)m.addEventListener("click",function(){pgMoveSheet([p.id]);});
+    var sb=box.querySelector('[data-adm="sby"]');if(sb)sb.addEventListener("click",async function(){var nv=prompt(t("p_sentby_set"),p.sent_by||"");if(nv==null)return;pgBusy(true);
+      try{var j=await photoCall("set_sent_by",{id:p.id,sent_by:nv.trim()});if(!(j&&j.ok))pgToast(pgT("pg_err"));}catch(e){pgToast(pgT("pg_err"));}pgBusy(false);pgSheetClose();await loadAdminPhotos();});});}
 /* zoom + swipe (pointer events: mouse, finger, pen) */
 (function(){var pts={},start=null,pinch=null,lastTap=0,moved=false;
   function st(){return pgG("pg_vstage");}
@@ -6787,6 +6828,30 @@ function pgStoryStop(){clearTimeout(PG._st);PG.story=null;var el=pgG("pg_story")
 /* deep links: #photo=<id> · #album=<squadra> */
 (function(){var h=location.hash||"",m=/[#&]photo=([0-9a-f-]{36})/i.exec(h),a=/[#&]album=([^&]*)/.exec(h);
   if(!m&&!a)return;var tries=0;(function wait(){tries++;if((PHOTOS&&PHOTOS.length)||tries>40){if(m)pgOpen({photo:m[1]});else pgOpen({tab:"coll",album:decodeURIComponent(a[1])});return;}setTimeout(wait,250);})();})();
+
+/* 20/12/2026 (richiesta utente): link diretto a Diagnostics, usato dalle notifiche «allarme rosso» del database
+   (trigger vcbe_issue_ntfy → …/#diag=<club_name>). #diag apre Diagnostics; con il nome sceglie Men/Women,
+   apre la scheda della squadra, la porta in vista e la evidenzia. Nome confrontato in modo tollerante
+   (stessa logica di vcbe_club_key); nome sconosciuto = solo Diagnostics. */
+function dgKey(n){var stop={VOLLEY:1,VOLLEYBALL:1,VOLLEYTEAM:1,VC:1,VBC:1,VT:1,VBT:1,TEAM:1,CLUB:1,DAMES:1,HEREN:1,LADIES:1,MEN:1,WOMEN:1,ASBL:1,VZW:1};
+  return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim().split(" ").filter(function(w){return w&&!stop[w];});}
+function dgFindTeam(name){
+  var want=dgKey(name);if(!want.length)return null;var st=buildDiag(),best=null,bs=0;
+  Object.keys(st).forEach(function(n){var have=dgKey(n),c=want.filter(function(w){return have.indexOf(w)>=0;}).length;
+    if(c>=2||(c===1&&want.length===1&&have.length===1)){var sc=c*10+(have.join(" ")===want.join(" ")?5:0)-have.length;if(sc>bs){bs=sc;best=st[n];}}});
+  return best;
+}
+function dgDeepLink(name){
+  go("diag");if(!name)return;var tries=0;
+  (function wait(){tries++;var s=dgFindTeam(name),ready=(REPORTS&&REPORTS.length)||tries>24;
+    if(!ready||(!s&&tries<24)){setTimeout(wait,500);return;}
+    if(!s)return;DG.lg=s.league==="Women"?"Women":"Men";DG.kp=null;DG.open[s.name]=true;renderDiag();
+    setTimeout(function(){var row=Array.prototype.find.call(document.querySelectorAll("#dg_list .dgx-row"),function(r){return r.getAttribute("data-tm")===s.name;});
+      if(!row)return;row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.remove("dgx-flash");void row.offsetWidth;row.classList.add("dgx-flash");
+      setTimeout(function(){row.classList.remove("dgx-flash");},4000);},150);})();
+}
+function dgHash(){var m=/[#&]diag(?:=([^&]*))?(?:&|$)/.exec(location.hash||"");if(!m)return;var n="";try{n=decodeURIComponent((m[1]||"").replace(/\+/g," "));}catch(_){n=m[1]||"";}setTimeout(function(){dgDeepLink(n);},500);}
+dgHash();window.addEventListener("hashchange",dgHash);
 
 </script>
 <script>
@@ -7023,6 +7088,34 @@ qa_det_none:"Nog geen antwoorden.",st_s_quiz:"Quiz",st_a_quiz_login:"Aangemeld b
 Object.assign(T.en,{nt_lab:"Important information"});
 Object.assign(T.fr,{nt_lab:"Information importante"});
 Object.assign(T.nl,{nt_lab:"Belangrijke informatie"});
+
+/* 20/12/2026 (richiesta utente): riquadro «Chat» in Home. Porta alla chat che esiste già dentro Drive
+   (gruppo «All referees» + conversazioni private), con lo stesso accesso nome + codice personale di Drive:
+   chi non è collegato vede la schermata di accesso (con «Request access») e, dopo l'accesso, arriva ai messaggi.
+   Il numerino sul riquadro = conversazioni con messaggi non letti (stesso calcolo del badge di Drive). */
+Object.assign(T.en,{wm_sr1:"1st referee",wm_sr2:"2nd referee",p_refs:"Referees",p_sent_by:"Photo sent by {n}",p_sentby_l:"Sent by (optional)",p_sentby_i:"Sent by",p_sentby_set:"Set who sent it"});
+Object.assign(T.fr,{p_refs:"Arbitres",p_sent_by:"Photo envoyée par {n}",p_sentby_l:"Envoyée par (facultatif)",p_sentby_i:"Envoyée par",p_sentby_set:"Indiquer qui l'a envoyée"});
+Object.assign(T.nl,{p_refs:"Scheidsrechters",p_sent_by:"Foto verstuurd door {n}",p_sentby_l:"Verstuurd door (optioneel)",p_sentby_i:"Verstuurd door",p_sentby_set:"Afzender instellen"});
+Object.assign(T.fr,{wm_sr1:"1er arbitre",wm_sr2:"2e arbitre"});
+Object.assign(T.nl,{wm_sr1:"1e scheidsrechter",wm_sr2:"2e scheidsrechter"});
+Object.assign(T.en,{ch_title:"Chat",ch_home_d:"Messages, photos and voice notes between Video Referees. Sign in with your Drive code."});
+Object.assign(T.fr,{ch_title:"Chat",ch_home_d:"Messages, photos et notes vocales entre Video Referees. Connectez-vous avec votre code Drive."});
+Object.assign(T.nl,{ch_title:"Chat",ch_home_d:"Berichten, foto's en spraakberichten tussen Video Referees. Meld je aan met je Drive-code."});
+var CH={pending:false};
+function chatAfterLogin(){if(!CH.pending)return;CH.pending=false;setTimeout(function(){if(DV.token)dvPplOpen("msg");},200);}
+function chatTileOpen(){
+  var t=DV.token||dvLoadToken();go("drive");
+  if(!t){CH.pending=true;return;}
+  var tries=0;(function wait(){tries++;
+    if(DV.view==="login"){CH.pending=true;return;}
+    if(DV.token&&DV.view&&DV.view!=="loading"){dvPplOpen("msg");return;}
+    if(tries<40)setTimeout(wait,250);})();
+}
+/* conteggio dei non letti anche prima di aprire Drive (solo se l'arbitro è già collegato su questo dispositivo) */
+(function chatHomeBadge(){var tk;try{tk=dvLoadToken();}catch(_){tk=null;}
+  if(tk&&!DV.token){fetch(FN+"/vcbe-drive",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"chat_convs",token:tk})})
+    .then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.ok&&!DV.token)dvUnreadShow(dvUnreadCount(j.convs));}).catch(function(){});}
+  if(tk)setTimeout(chatHomeBadge,120000);})();
 
 const NOTICES=[
  {
