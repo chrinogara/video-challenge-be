@@ -2568,7 +2568,7 @@ body.vx-lock{overflow:hidden}
           <!-- sign in -->
           <div class="dv-view" data-v="login">
             <div class="card dv-login">
-              <div class="dv-intro"><span class="dv-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><p data-i18n="dv_hero_s">Sign in with your name and your personal code to see your next match and plan the drive to the sports hall.</p></div>
+              <div class="dv-intro"><span class="dv-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><p id="dv_hero_p" data-i18n="dv_hero_s">Sign in with your name and your personal code to see your next match and plan the drive to the sports hall.</p></div>
               <div class="dv-form">
                 <div><label class="dv-lbl" for="dv_name" data-i18n="dv_l_name">Name</label><select id="dv_name" class="dv-in"></select></div>
                 <div><label class="dv-lbl" for="dv_code" data-i18n="dv_l_code">Personal code</label><input id="dv_code" class="dv-in dv-code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')dvLogin()"></div>
@@ -2731,7 +2731,11 @@ body.vx-lock{overflow:hidden}
                 <div class="dv-err" id="qz_lerr" role="alert" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg><span id="qz_lerr_t"></span></div>
                 <button type="button" class="btn dv-big" id="qz_login_btn" onclick="qzLogin()" data-i18n="dv_signin">Sign in</button>
               </div>
-              <p class="dv-note" style="font-size:12.5px;line-height:1.45;margin:0" data-i18n="qz_nocode">No code yet, or you forgot it? Ask the coordinator: it is the same code as for Drive.</p>
+              <div class="dv-reqbox">
+                <p class="dv-note" data-i18n="qz_nocode">No code yet, or you forgot it? Choose your name above and ask for access: the coordinator receives your request by email. It is the same code as for Drive and Chat.</p>
+                <button type="button" class="btn ghost" id="qz_req" onclick="qzRequest()" data-i18n="dv_req_b">Request access</button>
+                <div id="qz_req_msg" role="status" style="font-size:13.5px;font-weight:600"></div>
+              </div>
             </div>
           </div>
 
@@ -5065,6 +5069,7 @@ function dvShow(v,push){
   document.querySelectorAll("#page-drive .dv-view").forEach(function(s){s.hidden=s.getAttribute("data-v")!==v;});
   var ti=dvGet("dv_title"),su=dvGet("dv_sub");
   if(ti)ti.textContent=dvT("dv_t_"+v);if(su)su.textContent=dvT("dv_s_"+v);
+  if(v==="login"&&typeof dvLoginCtx==="function")dvLoginCtx();
   try{window.scrollTo(0,0);}catch(e){}
   if(v==="routes")setTimeout(function(){if(DV.rmap)DV.rmap.invalidateSize();},60);
 }
@@ -5257,7 +5262,7 @@ async function dvRequest(){
   var name=dvGet("dv_name").value,msg=dvGet("dv_req_msg");msg.textContent="";msg.style.color="";
   if(!name){msg.textContent=dvT("dv_req_name");msg.style.color="var(--bad)";dvGet("dv_name").focus();return;}
   var b=dvGet("dv_req");b.disabled=true;
-  try{var j=await dvCall("request_access",{name:name});
+  try{var j=await dvCall("request_access",{name:name,section:DV.ctx||"drive"});
     if(j.ok){msg.textContent=j.already?dvT("dv_req_already"):dvT("dv_req_ok");msg.style.color="var(--ok)";}
     else{msg.textContent=dvT("dv_req_fail");msg.style.color="var(--bad)";}
   }catch(e){msg.textContent=dvT("dv_e_net");msg.style.color="var(--bad)";}
@@ -5906,7 +5911,7 @@ function renderDriveAdmin(){
   admCount("drive",c.on);
   dvGet("dva_stats").innerHTML=[["on","#0E9F6E","dva_n_on"],["off","#8A5A0B","dva_n_off"],["none","#55516E","dva_n_none"],["lock","#B91C1C","dva_n_lock"]].map(function(x){return '<div><b style="color:'+x[1]+'">'+c[x[0]]+'</b><small>'+esc(dvT(x[2]))+'</small></div>';}).join("");
   var rq=d.requests||[],rb=dvGet("dva_req");
-  rb.hidden=!rq.length;rb.innerHTML=rq.length?'<div class="dv-k" style="color:#B91C1C;margin-bottom:6px">'+esc(dvT("dva_requests",{n:rq.length}))+'</div>'+rq.map(function(q){var dt=new Date(q.created_at);return '<div class="dva-row"><div class="dva-name"><b>'+esc(q.name)+'</b><span class="dva-last">'+esc(dvT("dva_req_at",{d:dt.toLocaleDateString(dvLoc()),t:dvHM(dt)}))+(q.note?' · '+esc(q.note):'')+'</span></div><div class="dva-acts"><button class="btn" style="padding:8px 12px" onclick="dvaFocus(\''+q.referee_id+'\')">'+esc(dvT("dva_give"))+'</button><button class="lnk" onclick="dvaDismiss(\''+q.referee_id+'\')">'+esc(dvT("dva_dismiss"))+'</button></div></div>';}).join(""):"";
+  rb.hidden=!rq.length;rb.innerHTML=rq.length?'<div class="dv-k" style="color:#B91C1C;margin-bottom:6px">'+esc(dvT("dva_requests",{n:rq.length}))+'</div>'+rq.map(function(q){var dt=new Date(q.created_at);return '<div class="dva-row"><div class="dva-name"><b>'+esc(q.name)+'</b><span class="dva-last">'+esc(dvT("dva_req_at",{d:dt.toLocaleDateString(dvLoc()),t:dvHM(dt)}))+(q.section&&q.section!=="drive"?' · '+esc(dvT("ax_from",{s:dvT("ax_sec_"+q.section)})):'')+(q.note?' · '+esc(q.note):'')+'</span></div><div class="dva-acts"><button class="btn" style="padding:8px 12px" onclick="dvaFocus(\''+q.referee_id+'\')">'+esc(dvT("dva_give"))+'</button><button class="lnk" onclick="dvaDismiss(\''+q.referee_id+'\')">'+esc(dvT("dva_dismiss"))+'</button></div></div>';}).join(""):"";
   var q=DVA.q.trim().toUpperCase();
   dvGet("dva_list").innerHTML=rows.filter(function(r){return !q||r.name.indexOf(q)>=0;}).map(function(r){var s=dvaStatus(r);
     return '<div class="dva-row" id="dva_r_'+r.id+'"><div class="dva-name"><b>'+esc(r.name)+'</b><span class="dva-st '+s+'">'+esc(dvT("dva_st_"+s))+'</span></div>'+
@@ -7124,6 +7129,47 @@ Object.assign(T.nl,{ch_title:"Chat",ch_home_d:"Berichten, foto's en spraakberich
 Object.assign(T.en,{pc_btn:"Comments",pc_title:"Comments",pc_none:"No comments yet. Be the first to write one.",pc_ph:"Write a comment…",pc_send:"Send",pc_signin_t:"Sign in to read the comments",pc_signin_d:"Comments are for Video Referees only. Sign in with your name and your personal Drive code to read and write them.",pc_signin_b:"Sign in with my Drive code",pc_del:"Delete",pc_del_q:"Delete this comment?",pc_err:"The comment could not be saved. Please try again.",pc_many:"Too many comments in the last hour. Please try again later.",pc_as:"You are writing as {n}",pc_lerr:"The comments could not be loaded.",pc_loading:"Loading…"});
 Object.assign(T.fr,{pc_btn:"Commentaires",pc_title:"Commentaires",pc_none:"Aucun commentaire pour l'instant. Soyez le premier à en écrire un.",pc_ph:"Écrire un commentaire…",pc_send:"Envoyer",pc_signin_t:"Connectez-vous pour lire les commentaires",pc_signin_d:"Les commentaires sont réservés aux Video Referees. Connectez-vous avec votre nom et votre code Drive personnel pour les lire et en écrire.",pc_signin_b:"Me connecter avec mon code Drive",pc_del:"Supprimer",pc_del_q:"Supprimer ce commentaire ?",pc_err:"Le commentaire n'a pas pu être enregistré. Veuillez réessayer.",pc_many:"Trop de commentaires dans la dernière heure. Réessayez plus tard.",pc_as:"Vous écrivez en tant que {n}",pc_lerr:"Les commentaires n'ont pas pu être chargés.",pc_loading:"Chargement…"});
 Object.assign(T.nl,{pc_btn:"Reacties",pc_title:"Reacties",pc_none:"Nog geen reacties. Schrijf als eerste een reactie.",pc_ph:"Schrijf een reactie…",pc_send:"Versturen",pc_signin_t:"Meld je aan om de reacties te lezen",pc_signin_d:"Reacties zijn alleen voor Video Referees. Meld je aan met je naam en je persoonlijke Drive-code om ze te lezen en te schrijven.",pc_signin_b:"Aanmelden met mijn Drive-code",pc_del:"Verwijderen",pc_del_q:"Deze reactie verwijderen?",pc_err:"De reactie kon niet worden opgeslagen. Probeer het opnieuw.",pc_many:"Te veel reacties in het afgelopen uur. Probeer het later opnieuw.",pc_as:"Je schrijft als {n}",pc_lerr:"De reacties konden niet worden geladen.",pc_loading:"Laden…"});
+/* 20/12/2026 (richiesta utente): «Request access» non solo in Drive. Chi apre Chat o i commenti sulle foto senza
+   codice vede la stessa schermata di accesso, ma con titolo e testo della sezione da cui arriva (Chat / Photo comments),
+   e la richiesta all'admin dice da quale sezione parte. Nel Quiz il riquadro «Request access» è nella sua schermata.
+   Il codice personale è uno solo e apre Drive, Chat, Quiz e commenti. */
+Object.assign(T.en,{ax_t_chat:"Chat access",ax_s_chat:"Messages between Video Referees.",ax_h_chat:"Sign in with your name and your personal code to read and write messages. It is the same code as for Drive, Quiz and the photo comments.",
+  ax_t_comments:"Photo comments",ax_s_comments:"Comments on the photos.",ax_h_comments:"Sign in with your name and your personal code to read and write comments on the photos. It is the same code as for Drive, Chat and Quiz.",
+  dv_req_s:"No code yet, or you forgot it? Choose your name above and ask for access: the coordinator receives your request by email. One personal code opens Drive, Chat, Quiz and the photo comments.",
+  qz_nocode:"No code yet, or you forgot it? Choose your name above and ask for access: the coordinator receives your request by email. It is the same code as for Drive and Chat.",
+  ax_from:"from {s}",ax_sec_chat:"Chat",ax_sec_quiz:"Quiz",ax_sec_comments:"photo comments",ax_sec_drive:"Drive"});
+Object.assign(T.fr,{ax_t_chat:"Accès au chat",ax_s_chat:"Messages entre Video Referees.",ax_h_chat:"Connectez-vous avec votre nom et votre code personnel pour lire et écrire des messages. C'est le même code que pour Drive, le Quiz et les commentaires des photos.",
+  ax_t_comments:"Commentaires des photos",ax_s_comments:"Commentaires sur les photos.",ax_h_comments:"Connectez-vous avec votre nom et votre code personnel pour lire et écrire des commentaires sur les photos. C'est le même code que pour Drive, le Chat et le Quiz.",
+  dv_req_s:"Pas encore de code, ou vous l'avez oublié ? Choisissez votre nom ci-dessus et demandez l'accès : le coordinateur reçoit votre demande par e-mail. Un seul code personnel ouvre Drive, le Chat, le Quiz et les commentaires des photos.",
+  qz_nocode:"Pas encore de code, ou vous l'avez oublié ? Choisissez votre nom ci-dessus et demandez l'accès : le coordinateur reçoit votre demande par e-mail. C'est le même code que pour Drive et le Chat.",
+  ax_from:"depuis {s}",ax_sec_chat:"le Chat",ax_sec_quiz:"le Quiz",ax_sec_comments:"les commentaires des photos",ax_sec_drive:"Drive"});
+Object.assign(T.nl,{ax_t_chat:"Toegang tot de chat",ax_s_chat:"Berichten tussen Video Referees.",ax_h_chat:"Meld je aan met je naam en je persoonlijke code om berichten te lezen en te schrijven. Het is dezelfde code als voor Drive, de Quiz en de reacties op de foto's.",
+  ax_t_comments:"Reacties op foto's",ax_s_comments:"Reacties op de foto's.",ax_h_comments:"Meld je aan met je naam en je persoonlijke code om reacties op de foto's te lezen en te schrijven. Het is dezelfde code als voor Drive, de Chat en de Quiz.",
+  dv_req_s:"Nog geen code, of vergeten? Kies hierboven je naam en vraag toegang: de coördinator krijgt je aanvraag per e-mail. Eén persoonlijke code opent Drive, de Chat, de Quiz en de reacties op de foto's.",
+  qz_nocode:"Nog geen code, of vergeten? Kies hierboven je naam en vraag toegang: de coördinator krijgt je aanvraag per e-mail. Het is dezelfde code als voor Drive en de Chat.",
+  ax_from:"vanuit {s}",ax_sec_chat:"de Chat",ax_sec_quiz:"de Quiz",ax_sec_comments:"de reacties op foto's",ax_sec_drive:"Drive"});
+/* titolo e testo della schermata di accesso secondo la sezione da cui si arriva */
+function dvLoginCtx(){
+  var c=(typeof PC!=="undefined"&&PC.pending)?"comments":(typeof CH!=="undefined"&&CH.pending)?"chat":"drive";DV.ctx=c;
+  if(DV.view!=="login")return;
+  var ti=dvGet("dv_title"),su=dvGet("dv_sub"),hp=dvGet("dv_hero_p");
+  if(c==="drive"){if(ti)ti.textContent=dvT("dv_t_login");if(su)su.textContent=dvT("dv_s_login");if(hp)hp.textContent=dvT("dv_hero_s");}
+  else{if(ti)ti.textContent=dvT("ax_t_"+c);if(su)su.textContent=dvT("ax_s_"+c);if(hp)hp.textContent=dvT("ax_h_"+c);}
+  var m=dvGet("dv_req_msg");if(m&&!m.textContent)m.style.color="";
+}
+(function(){var _sl=setLang;setLang=function(l){_sl.apply(this,arguments);try{if(DV.view==="login")dvLoginCtx();}catch(e){}};})();
+/* «Request access» nella schermata di accesso del Quiz */
+async function qzRequest(){
+  var sel=document.getElementById("qz_name"),msg=document.getElementById("qz_req_msg"),b=document.getElementById("qz_req");
+  var name=sel?sel.value:"";msg.textContent="";msg.style.color="";
+  if(!name){msg.textContent=dvT("dv_req_name");msg.style.color="var(--bad)";if(sel)sel.focus();return;}
+  b.disabled=true;
+  try{var j=await dvCall("request_access",{name:name,section:"quiz"});
+    if(j&&j.ok){msg.textContent=j.already?dvT("dv_req_already"):dvT("dv_req_ok");msg.style.color="var(--ok)";}
+    else{msg.textContent=dvT("dv_req_fail");msg.style.color="var(--bad)";}
+  }catch(e){msg.textContent=dvT("dv_e_net");msg.style.color="var(--bad)";}
+  b.disabled=false;
+}
 var PC={pending:null,cnt:{},cur:null};
 function pcToken(){try{return (typeof DV!=="undefined"&&DV.token)||dvLoadToken()||null;}catch(e){return null;}}
 async function pcCall(action,payload){var r=await fetch(FN+"/vcbe-photo-comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:action},payload||{}))});var j={};try{j=await r.json();}catch(e){}if(!j||typeof j!=="object")j={};j._st=r.status;return j;}
@@ -7132,7 +7178,7 @@ async function pcCount(p){if(!p||!pcToken())return;if(PC.cnt[p.id]!==undefined)r
   try{var j=await pcCall("list",{token:pcToken(),photo_id:p.id});if(j.ok)pcSetCnt(p.id,(j.comments||[]).length);else delete PC.cnt[p.id];}catch(e){delete PC.cnt[p.id];}}
 function pcSignin(p){
   pgSheet('<h3>'+esc(pgT("pc_signin_t"))+'</h3><p class="pc-note">'+esc(pgT("pc_signin_d"))+'</p><div class="pg-btnrow"><button type="button" class="pg-btn" id="pc_go">'+esc(pgT("pc_signin_b"))+'</button></div>',
-    function(box){box.querySelector("#pc_go").addEventListener("click",function(){pgHide();try{if(history.state&&history.state.pg)history.back();}catch(e){}setTimeout(function(){go("drive");PC.pending=p.id;},120);});});}
+    function(box){box.querySelector("#pc_go").addEventListener("click",function(){pgHide();try{if(history.state&&history.state.pg)history.back();}catch(e){}setTimeout(function(){PC.pending=p.id;go("drive");PC.pending=p.id;dvLoginCtx();},120);});});}
 function pcWhen(s){var d=new Date(s);if(isNaN(d))return "";return d.toLocaleDateString(pgLoc(),{day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(pgLoc(),{hour:"2-digit",minute:"2-digit"});}
 function pcRender(p,list,me){var box=document.getElementById("pc_list");if(!box||PC.cur!==p.id)return;
   pcSetCnt(p.id,list.length);
@@ -7167,10 +7213,10 @@ var CH={pending:false};
 function chatAfterLogin(){if(typeof PC!=="undefined"&&PC.pending){var pid=PC.pending;PC.pending=null;setTimeout(function(){if(!DV.token)return;pgOpen({photo:pid});setTimeout(pcOpen,150);},250);return;}
   if(!CH.pending)return;CH.pending=false;setTimeout(function(){if(DV.token)dvPplOpen("msg");},200);}
 function chatTileOpen(){
-  var t=DV.token||dvLoadToken();go("drive");
-  if(!t){CH.pending=true;return;}
+  var t=DV.token||dvLoadToken();if(!t)CH.pending=true;go("drive");
+  if(!t){CH.pending=true;dvLoginCtx();return;}
   var tries=0;(function wait(){tries++;
-    if(DV.view==="login"){CH.pending=true;return;}
+    if(DV.view==="login"){CH.pending=true;dvLoginCtx();return;}
     if(DV.token&&DV.view&&DV.view!=="loading"){dvPplOpen("msg");return;}
     if(tries<40)setTimeout(wait,250);})();
 }
