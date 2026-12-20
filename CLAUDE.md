@@ -8,6 +8,7 @@
 - Deploy: GitHub Contents API PUT su `index.html`; Vercel si aggiorna da solo.
 
 ## Dati Supabase principali
+- **Connettori Supabase (dal 20/12/2026):** ogni connettore Supabase di Claude vede UNA sola organizzazione. Per CityLens usare il connettore **«Supabase Citylens»** (strumenti `mcp__Supabase_Citylens__*`, URL `https://mcp.supabase.com/mcp?project_ref=apbusqbeneppepfkvklv`, organizzazione Video Challenge); il connettore «Supabase» generico è collegato a **Nonna Ida** (nonna-ida-b2b). Non serve più chiedere all'utente di ricollegare CityLens. In modalità progetto il connettore Citylens non ha `list_projects`/`list_organizations` (li disattiva `project_ref`). RefCoach CEV (progetto `kvlbarhxeoogpwamczll`) può avere un connettore «Supabase RefCoach» se l'utente lo aggiunge.
 - `vcbe_referees`: elenco Video Referee (name, email, active). Non esiste registrazione individuale: l'arbitro si identifica tramite nome/email di questa tabella. NOGARA CHRISTIAN = cnogara25@gmail.com (aggiunta il 14/10/2026; è anche l'indirizzo admin, utile per i test).
 - `vcbe_reports`: moduli di fine partita inviati dall'app (referee_name, match_date, host_team, league, created_at).
 - `vcbe_miss_log`: moduli mancanti (referee_name, week_start = lunedì della settimana, reminded_at).
