@@ -1618,6 +1618,19 @@ textarea.bk-in{min-height:140px;resize:vertical}
 @keyframes pgUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .pg-sheet .grab{width:36px;height:4px;border-radius:2px;background:#C4C7C5;margin:2px auto 12px}
 .pg-sheet h3{margin:4px 0 12px;font-size:18px;font-weight:600}
+.pc-note{font-size:14.5px;line-height:1.45;margin:0 0 6px;color:var(--ink)}
+.pc-list{max-height:46vh;overflow-y:auto;margin:0 -4px 10px;padding:0 4px}
+.pc-empty{font-size:14px;color:#6b7280;padding:14px 0}
+.pc-it{padding:10px 0;border-top:1px solid #EEE}.pc-it:first-child{border-top:0}
+.pc-hd{display:flex;align-items:baseline;gap:8px}.pc-hd b{font-size:14px;font-weight:600}.pc-hd small{font-size:12px;color:#6b7280;flex:1}
+.pc-it.mine .pc-hd b{color:#1a73e8}
+.pc-x{border:0;background:none;color:#9ca3af;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}.pc-x:hover{color:#d93025}
+.pc-bd{font-size:14.5px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.pc-form{display:flex;gap:8px;align-items:flex-end}
+.pc-form textarea{flex:1;min-height:42px;max-height:140px;resize:vertical;border:1px solid #d1d5db;border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink)}
+.pc-as{font-size:12px;color:#6b7280;margin-top:6px}
+.pc-cnt{display:inline-block;min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#d93025;color:#fff;font-size:10.5px;font-weight:700;margin-left:4px;vertical-align:top}
+.pc-cnt[hidden]{display:none}
 .pg-irow{display:flex;gap:14px;align-items:flex-start;padding:10px 0;font-size:14.5px;border-top:1px solid #EEE}
 .pg-irow:first-of-type{border-top:none}
 .pg-irow svg{width:22px;height:22px;color:var(--pgm);flex:0 0 auto;margin-top:1px}
@@ -4968,6 +4981,7 @@ function openLib(id){PH_TEAM=null;id='col_libvids'; /* Library tolta il 25/11/20
 }
 function go(p){
   if(p!=='drive'&&typeof CH!=='undefined')CH.pending=false;
+  if(p!=='drive'&&typeof PC!=='undefined')PC.pending=null;
   if(p==='books'){if(typeof bkOpen==='function')bkOpen();return;}
   if(p==='photos'){if(typeof pgOpen==='function')pgOpen();return;}
   document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('active',s.dataset.page===p);});
@@ -6551,7 +6565,7 @@ function pgI(n){var P={
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   img:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M21 16l-5-5-9 9"/>',txt:'<path d="M5 6h14M9 6v13M15 6v13"/>',
   rotl:'<path d="M4 4v5h5"/><path d="M5 9a8 8 0 1 1 2 7"/>',rotr:'<path d="M20 4v5h-5"/><path d="M19 9a8 8 0 1 0-2 7"/>',flip:'<path d="M12 3v18M8 7L3 12l5 5V7zM16 7l5 5-5 5V7z"/>',
-  check:'<path d="M5 12l5 5 9-10"/>',sel:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',ren:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>'};
+  check:'<path d="M5 12l5 5 9-10"/>',cmt:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',sel:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',ren:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>'};
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||"")+'</svg>';}
 function pgToast(msg,ms){var el=pgG("pg_toast");if(!el)return;el.textContent=msg;el.hidden=false;clearTimeout(PG._tt);PG._tt=setTimeout(function(){el.hidden=true;},ms||2600);}
 function pgBusy(on){var b=pgG("pg_prog");if(b)b.hidden=!on;}
@@ -6736,9 +6750,9 @@ function pgViewShow(){var p=PG.vlist[PG.vi];if(!p)return;PG.z={s:1,x:0,y:0};var 
   var d=new Date(p.created_at);pgG("pg_vtt").innerHTML='<b>'+esc(phCap(p)||pgName(p.team))+'</b><small>'+esc(isNaN(d)?"":d.toLocaleDateString(pgLoc(),{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(pgLoc(),{hour:"2-digit",minute:"2-digit"}))+'</small>'+(p.sent_by?'<small class="pg-vsby">'+esc(phSentBy(p))+'</small>':'');
   var fav=pgIsFav(p.id);var fb=pgG("pg_vfav");fb.innerHTML=pgI(fav?"heartf":"heart");fb.classList.toggle("fav-on",fav);fb.title=fav?pgT("pg_favrm"):pgT("pg_favadd");
   var many=PG.vlist.length>1;pgG("pg_vl").style.visibility=pgG("pg_vr").style.visibility=many?"visible":"hidden";
-  var b='<button type="button" onclick="pgShareUrl(\'\',pgPhotoLink(PG.vlist[PG.vi]))">'+pgI("share")+esc(pgT("pg_share"))+'</button><button type="button" onclick="pgEdOpen()">'+pgI("edit")+esc(pgT("pg_edit"))+'</button><button type="button" onclick="pgInfo()">'+pgI("info")+esc(pgT("pg_info"))+'</button><button type="button" onclick="pgDownload(PG.vlist[PG.vi])">'+pgI("dl")+esc(pgT("pg_dl"))+'</button>';
+  var b='<button type="button" onclick="pgShareUrl(\'\',pgPhotoLink(PG.vlist[PG.vi]))">'+pgI("share")+esc(pgT("pg_share"))+'</button><button type="button" onclick="pgEdOpen()">'+pgI("edit")+esc(pgT("pg_edit"))+'</button><button type="button" onclick="pcOpen()">'+pgI("cmt")+esc(pgT("pc_btn"))+'<span class="pc-cnt" id="pc_cnt"'+(PC.cnt[p.id]?'':' hidden')+'>'+(PC.cnt[p.id]||"")+'</span></button><button type="button" onclick="pgInfo()">'+pgI("info")+esc(pgT("pg_info"))+'</button><button type="button" onclick="pgDownload(PG.vlist[PG.vi])">'+pgI("dl")+esc(pgT("pg_dl"))+'</button>';
   if(ADMIN_PW)b+='<button type="button" onclick="pgDelete([PG.vlist[PG.vi].id])">'+pgI("del")+esc(pgT("pg_del"))+'</button>';
-  pgG("pg_vbot").innerHTML=b;}
+  pgG("pg_vbot").innerHTML=b;pcCount(p);}
 function pgVFav(){var p=PG.vlist[PG.vi];if(!p)return;pgToggleFav([p.id],!pgIsFav(p.id));pgViewShow();}
 function pgInfo(){var p=PG.vlist[PG.vi];if(!p)return;var img=pgG("pg_vimg"),d=new Date(p.created_at),lg=pgLogoUrl(p.team||"");
   var h='<h3>'+esc(pgT("pg_i_details"))+'</h3>';
@@ -7101,8 +7115,57 @@ Object.assign(T.nl,{wm_sr1:"1e scheidsrechter",wm_sr2:"2e scheidsrechter"});
 Object.assign(T.en,{ch_title:"Chat",ch_home_d:"Messages, photos and voice notes between Video Referees. Sign in with your Drive code."});
 Object.assign(T.fr,{ch_title:"Chat",ch_home_d:"Messages, photos et notes vocales entre Video Referees. Connectez-vous avec votre code Drive."});
 Object.assign(T.nl,{ch_title:"Chat",ch_home_d:"Berichten, foto's en spraakberichten tussen Video Referees. Meld je aan met je Drive-code."});
+/* 20/12/2026 (richiesta utente): commenti sulle foto. Aprendo una foto, «Comments» mostra i commenti con il nome
+   dell'arbitro e permette di scriverne. Si LEGGONO e si SCRIVONO solo dopo l'accesso con nome + codice personale
+   di Drive (stesso token vcbe_drive_token); senza accesso compare l'invito ad accedere, che porta a Drive e, dopo
+   l'accesso, riapre la stessa foto con i commenti. Ognuno elimina i propri commenti; l'admin (password sbloccata)
+   li legge ed elimina tutti. Dati solo tramite la edge function vcbe-photo-comments (tabella vcbe_photo_comments,
+   RLS senza policy). */
+Object.assign(T.en,{pc_btn:"Comments",pc_title:"Comments",pc_none:"No comments yet. Be the first to write one.",pc_ph:"Write a comment…",pc_send:"Send",pc_signin_t:"Sign in to read the comments",pc_signin_d:"Comments are for Video Referees only. Sign in with your name and your personal Drive code to read and write them.",pc_signin_b:"Sign in with my Drive code",pc_del:"Delete",pc_del_q:"Delete this comment?",pc_err:"The comment could not be saved. Please try again.",pc_many:"Too many comments in the last hour. Please try again later.",pc_as:"You are writing as {n}",pc_lerr:"The comments could not be loaded.",pc_loading:"Loading…"});
+Object.assign(T.fr,{pc_btn:"Commentaires",pc_title:"Commentaires",pc_none:"Aucun commentaire pour l'instant. Soyez le premier à en écrire un.",pc_ph:"Écrire un commentaire…",pc_send:"Envoyer",pc_signin_t:"Connectez-vous pour lire les commentaires",pc_signin_d:"Les commentaires sont réservés aux Video Referees. Connectez-vous avec votre nom et votre code Drive personnel pour les lire et en écrire.",pc_signin_b:"Me connecter avec mon code Drive",pc_del:"Supprimer",pc_del_q:"Supprimer ce commentaire ?",pc_err:"Le commentaire n'a pas pu être enregistré. Veuillez réessayer.",pc_many:"Trop de commentaires dans la dernière heure. Réessayez plus tard.",pc_as:"Vous écrivez en tant que {n}",pc_lerr:"Les commentaires n'ont pas pu être chargés.",pc_loading:"Chargement…"});
+Object.assign(T.nl,{pc_btn:"Reacties",pc_title:"Reacties",pc_none:"Nog geen reacties. Schrijf als eerste een reactie.",pc_ph:"Schrijf een reactie…",pc_send:"Versturen",pc_signin_t:"Meld je aan om de reacties te lezen",pc_signin_d:"Reacties zijn alleen voor Video Referees. Meld je aan met je naam en je persoonlijke Drive-code om ze te lezen en te schrijven.",pc_signin_b:"Aanmelden met mijn Drive-code",pc_del:"Verwijderen",pc_del_q:"Deze reactie verwijderen?",pc_err:"De reactie kon niet worden opgeslagen. Probeer het opnieuw.",pc_many:"Te veel reacties in het afgelopen uur. Probeer het later opnieuw.",pc_as:"Je schrijft als {n}",pc_lerr:"De reacties konden niet worden geladen.",pc_loading:"Laden…"});
+var PC={pending:null,cnt:{},cur:null};
+function pcToken(){try{return (typeof DV!=="undefined"&&DV.token)||dvLoadToken()||null;}catch(e){return null;}}
+async function pcCall(action,payload){var r=await fetch(FN+"/vcbe-photo-comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:action},payload||{}))});var j={};try{j=await r.json();}catch(e){}if(!j||typeof j!=="object")j={};j._st=r.status;return j;}
+function pcSetCnt(id,n){PC.cnt[id]=n;var cur=PG.vlist&&PG.vlist[PG.vi];var el=document.getElementById("pc_cnt");if(el&&cur&&cur.id===id){el.textContent=n||"";el.hidden=!n;}}
+async function pcCount(p){if(!p||!pcToken())return;if(PC.cnt[p.id]!==undefined)return;PC.cnt[p.id]=0;
+  try{var j=await pcCall("list",{token:pcToken(),photo_id:p.id});if(j.ok)pcSetCnt(p.id,(j.comments||[]).length);else delete PC.cnt[p.id];}catch(e){delete PC.cnt[p.id];}}
+function pcSignin(p){
+  pgSheet('<h3>'+esc(pgT("pc_signin_t"))+'</h3><p class="pc-note">'+esc(pgT("pc_signin_d"))+'</p><div class="pg-btnrow"><button type="button" class="pg-btn" id="pc_go">'+esc(pgT("pc_signin_b"))+'</button></div>',
+    function(box){box.querySelector("#pc_go").addEventListener("click",function(){pgHide();try{if(history.state&&history.state.pg)history.back();}catch(e){}setTimeout(function(){go("drive");PC.pending=p.id;},120);});});}
+function pcWhen(s){var d=new Date(s);if(isNaN(d))return "";return d.toLocaleDateString(pgLoc(),{day:"numeric",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString(pgLoc(),{hour:"2-digit",minute:"2-digit"});}
+function pcRender(p,list,me){var box=document.getElementById("pc_list");if(!box||PC.cur!==p.id)return;
+  pcSetCnt(p.id,list.length);
+  if(!list.length){box.innerHTML='<div class="pc-empty">'+esc(pgT("pc_none"))+'</div>';}
+  else box.innerHTML=list.map(function(c){var canDel=c.mine||!!ADMIN_PW;
+    return '<div class="pc-it'+(c.mine?' mine':'')+'"><div class="pc-hd"><b>'+esc(c.name||"—")+'</b><small>'+esc(pcWhen(c.at))+'</small>'+(canDel?'<button type="button" class="pc-x" data-del="'+esc(c.id)+'" data-mine="'+(c.mine?1:0)+'" title="'+esc(pgT("pc_del"))+'" aria-label="'+esc(pgT("pc_del"))+'">×</button>':'')+'</div><div class="pc-bd">'+esc(c.body||"").replace(/\n/g,"<br>")+'</div></div>';}).join("");
+  box.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",async function(){if(!confirm(pgT("pc_del_q")))return;pgBusy(true);
+    try{var id=b.getAttribute("data-del"),tok=pcToken();var j=(b.getAttribute("data-mine")==="1"&&tok)?await pcCall("delete",{token:tok,id:id}):await pcCall("adm_delete",{password:ADMIN_PW,id:id});if(!j.ok)pgToast(pgT("pg_err"));}catch(e){pgToast(pgT("pg_err"));}
+    pgBusy(false);pcLoad(p);});});
+  var as=document.getElementById("pc_as");if(as)as.textContent=me?pgT("pc_as",{n:me}):"";
+  box.scrollTop=box.scrollHeight;}
+async function pcLoad(p){var tok=pcToken(),j=null;
+  try{j=tok?await pcCall("list",{token:tok,photo_id:p.id}):null;
+    if((!j||j.reason==="signed_out")&&ADMIN_PW)j=await pcCall("adm_list",{password:ADMIN_PW,photo_id:p.id});}catch(e){j=null;}
+  if(PC.cur!==p.id)return;
+  if(j&&j.reason==="signed_out"){pcSignin(p);return;}
+  if(!j||!j.ok){var box=document.getElementById("pc_list");if(box)box.innerHTML='<div class="pc-empty">'+esc(pgT("pc_lerr"))+'</div>';return;}
+  pcRender(p,j.comments||[],j.me||"");}
+function pcOpen(){var p=PG.vlist&&PG.vlist[PG.vi];if(!p)return;var tok=pcToken();
+  if(!tok&&!ADMIN_PW){pcSignin(p);return;}
+  PC.cur=p.id;
+  pgSheet('<h3>'+esc(pgT("pc_title"))+'</h3><div class="pc-list" id="pc_list"><div class="pc-empty">'+esc(pgT("pc_loading"))+'</div></div>'+(tok?'<form class="pc-form" id="pc_form"><textarea id="pc_tx" maxlength="1000" rows="2" placeholder="'+esc(pgT("pc_ph"))+'"></textarea><button type="submit" class="pg-btn">'+esc(pgT("pc_send"))+'</button></form><div class="pc-as" id="pc_as"></div>':''),
+    function(box){var f=box.querySelector("#pc_form");if(!f)return;
+      f.addEventListener("submit",async function(ev){ev.preventDefault();var tx=box.querySelector("#pc_tx"),v=(tx.value||"").trim();if(!v)return;var btn=f.querySelector("button");btn.disabled=true;
+        try{var j=await pcCall("add",{token:pcToken(),photo_id:p.id,body:v});
+          if(j.ok){tx.value="";if(j.comments)pcRender(p,j.comments,j.me||"");else pcLoad(p);}
+          else if(j.reason==="signed_out")pcSignin(p);
+          else pgToast(pgT(j._st===429?"pc_many":"pc_err"),3500);}catch(e){pgToast(pgT("pc_err"),3500);}
+        btn.disabled=false;});});
+  pcLoad(p);}
 var CH={pending:false};
-function chatAfterLogin(){if(!CH.pending)return;CH.pending=false;setTimeout(function(){if(DV.token)dvPplOpen("msg");},200);}
+function chatAfterLogin(){if(typeof PC!=="undefined"&&PC.pending){var pid=PC.pending;PC.pending=null;setTimeout(function(){if(!DV.token)return;pgOpen({photo:pid});setTimeout(pcOpen,150);},250);return;}
+  if(!CH.pending)return;CH.pending=false;setTimeout(function(){if(DV.token)dvPplOpen("msg");},200);}
 function chatTileOpen(){
   var t=DV.token||dvLoadToken();go("drive");
   if(!t){CH.pending=true;return;}
