@@ -10,7 +10,7 @@
 // v3 (10/11/2026, richiesta utente): home_set {label, lat, lng} / home_clear (indirizzo di casa, anche in «me»),
 //   poi {kind parking|fuel|charging|cafe|restaurant, points:[{lat,lng}]} (Overpass con più server in gara + cache vcbe_poi_cache, ripiego Photon),
 //   live_ping {lat, lng, heading?, speed?, venue?, eta?} / live_stop / live_list (arbitri in viaggio o arrivati, posizione arrotondata ~1 km + zona),
-//   reverse {lat, lng} → {label} (Photon), chat_convs / chat_list {conv: "all" | referee_id, before?} / chat_send {conv, kind text|photo|audio, body?, file_base64?, content_type?, duration?}
+//   online_list {conv?} / online_gone (chi è online nella chat, 20/12/2026), reverse {lat, lng} → {label} (Photon), chat_convs / chat_list {conv: "all" | referee_id, before?} / chat_send {conv, kind text|photo|audio, body?, file_base64?, content_type?, duration?}
 //   Tabelle vcbe_drive_home, vcbe_drive_live, vcbe_drive_messages, vcbe_poi_cache; bucket privato vcbe-drive-chat. Migration vcbe_drive_home_live_chat_20261110.
 // Azioni admin (password): adm_list, adm_set {referee_id, code?, active?}, adm_unlock {referee_id}, adm_generate_missing,
 // v5 (29/11/2026, richiesta utente): exp_list / exp_set {match_code, match_date, paid?, manual?, departure?, km?, km_amount?, per_diem?} = note spese (tabella vcbe_drive_expenses,
@@ -704,6 +704,35 @@ Deno.serve(async (req) => {
     return json({ ok: true, live: list });
   }
 
+  // ================= CHI È ONLINE NELLA CHAT (20/12/2026, richiesta utente) =================
+  // online_list {conv?}: registra dove si trova l'arbitro nella chat (list | all | id dell'altro arbitro) e restituisce
+  // gli altri arbitri collegati con il codice che hanno l'app aperta adesso (segnale delle statistiche entro 75 s)
+  // o la chat aperta (entro 45 s), con: in chat, nel gruppo, nella conversazione privata con te. Solo nomi, nessuna posizione.
+  // online_gone: l'arbitro ha chiuso la chat.
+  if (action === "online_gone") { await sb.from("vcbe_chat_presence").delete().eq("referee_id", me.id); return json({ ok: true }); }
+  if (action === "online_list") {
+    const cv = String(body.conv || "");
+    if (cv) {
+      const conv = cv === "all" || cv === "list" || /^[0-9a-f-]{36}$/i.test(cv) ? cv : "list";
+      await sb.from("vcbe_chat_presence").upsert({ referee_id: me.id, conv, at: new Date().toISOString() });
+    }
+    const now = Date.now();
+    const [{ data: ap }, { data: cp }, { data: refs }] = await Promise.all([
+      sb.from("vcbe_app_presence").select("referee_id,last_seen").not("referee_id", "is", null).gt("last_seen", new Date(now - 75000).toISOString()),
+      sb.from("vcbe_chat_presence").select("referee_id,conv,at").gt("at", new Date(now - 45000).toISOString()),
+      sb.from("vcbe_referees").select("id,name").eq("active", true),
+    ]);
+    const nm = new Map<string, string>(); (refs || []).forEach((r: any) => nm.set(r.id, r.name));
+    const O = new Map<string, any>();
+    for (const p of ap || []) if (p.referee_id !== me.id && nm.has(p.referee_id)) O.set(p.referee_id, { id: p.referee_id, name: nm.get(p.referee_id), in_chat: false, in_group: false, with_you: false });
+    for (const c of cp || []) {
+      if (c.referee_id === me.id || !nm.has(c.referee_id)) continue;
+      const o = O.get(c.referee_id) || { id: c.referee_id, name: nm.get(c.referee_id), in_chat: false, in_group: false, with_you: false };
+      o.in_chat = true; o.in_group = c.conv === "all"; o.with_you = c.conv === me.id; O.set(c.referee_id, o);
+    }
+    const online = [...O.values()].sort((a, b) => (Number(b.with_you) - Number(a.with_you)) || (Number(b.in_chat) - Number(a.in_chat)) || String(a.name).localeCompare(String(b.name)));
+    return json({ ok: true, online });
+  }
   if (action === "chat_convs") {
     const { data: refs } = await sb.from("vcbe_referees").select("id,name").eq("active", true).order("name");
     const { data: grp } = await sb.from("vcbe_drive_messages").select("id,sender_id,kind,body,created_at").is("to_id", null).order("created_at", { ascending: false }).limit(1);
