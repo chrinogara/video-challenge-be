@@ -17,6 +17,9 @@
 //   impostazioni exp_rate 0.47 €/km, exp_per_diem 96 €, exp_auto_from 2026-11-29 in vcbe_drive_settings; gare precedenti inserite a mano). Migration vcbe_drive_expenses_20261129.
 // v6 (29/11/2026, richiesta utente): indirizzo di lavoro per ogni arbitro (work_set {label, lat, lng} / work_clear, tabella vcbe_drive_work, anche in «me» ed exp_list);
 //   exp_set accetta origin home|work per le gare automatiche; km = percorso stradale PIÙ VELOCE (autostrade) A/R, non più il più corto. Migration vcbe_drive_work_origin_20261129.
+// v7 (13/12/2026, segnalazione utente): exp_list prende la sala dall'indirizzo della designazione; la sala abituale della squadra (vcbe_venues) solo se è nella stessa città
+//   (prima LIGD-071 a Chapelle-lez-Herlaimont veniva calcolata verso Thuillies). Se la sala non si trova, km = null invece di un valore sbagliato.
+//   Le coordinate degli indirizzi delle designazioni sono messe in cache anche dal database (vcbe_geo_fill, pg_cron), perché Photon/Nominatim dalla funzione spesso non rispondono.
 //   adm_settings {...}, adm_email_code {referee_id}, adm_signout {referee_id}, adm_geocode_venues {force?}, adm_dismiss_request {referee_id}
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -308,7 +311,7 @@ Deno.serve(async (req) => {
         const a: any = A.get(q.referee_id) || {};
         if (a.last_login_at && new Date(a.last_login_at).getTime() > new Date(q.created_at).getTime()) continue;
         if (q.detail && q.detail.dismissed) continue;
-        requests.push({ referee_id: q.referee_id, name: N.get(q.referee_id) || "", created_at: q.created_at, note: q.detail?.note || null });
+        requests.push({ referee_id: q.referee_id, name: N.get(q.referee_id) || "", created_at: q.created_at, note: q.detail?.note || null, section: q.detail?.section || "drive" });
       }
       return json({ ok: true, settings: S, referees: rows, requests, events: (ev || []).map((e: any) => ({ ...e, name: N.get(e.referee_id) || "" })) });
     }
@@ -369,9 +372,9 @@ Deno.serve(async (req) => {
       if (!r.email) return json({ error: "no email for this referee" }, 400);
       if (!a?.code) return json({ error: "no code set" }, 400);
       if (!a.active) return json({ error: "code not active" }, 400);
-      const subject = "Video Challenge BE – Your personal code for Drive";
-      const text = `Dear ${r.name},\n\nThe Video Challenge BE app has a new section, Drive: it shows your next match, plans the drive to the sports hall and guides you there.\n\nTo open it, tap Drive in the app and sign in with:\n- Name: ${r.name}\n- Personal code: ${a.code}\n\nThe code is personal: please do not share it.\n\nApp: ${APP_URL}\n\nIf the button or link opens a blank page or does not work, press and hold it, choose Copy, and paste the link into your browser – or type video-challenge-be.vercel.app in the address bar.\n\nKind regards,\nVideo Challenge BE`;
-      const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:640px"><p>Dear ${esc(r.name)},</p><p>The Video Challenge BE app has a new section, <b>Drive</b>: it shows your next match, plans the drive to the sports hall and guides you there.</p><p>To open it, tap <b>Drive</b> in the app and sign in with:</p><div style="background:#EAF0FE;border-radius:10px;padding:14px 18px;margin:10px 0"><div>Name: <b>${esc(r.name)}</b></div><div>Personal code: <b style="font-size:20px;letter-spacing:3px">${esc(a.code)}</b></div></div><p>The code is personal: please do not share it.</p><p><a href="${APP_URL}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:10px">Open the app</a></p><p style="color:#555;font-size:13px">If the button or link opens a blank page or does not work, press and hold it, choose Copy, and paste the link into your browser – or type video-challenge-be.vercel.app in the address bar.</p><p>Kind regards,<br>Video Challenge BE</p></div>`;
+      const subject = "Video Challenge BE – Your personal access code";
+      const text = `Dear ${r.name},\n\nYour personal code opens the parts of the Video Challenge BE app reserved for Video Referees: Drive (your next match and the drive to the sports hall), Chat, Quiz and the comments on the photos.\n\nSign in with:\n- Name: ${r.name}\n- Personal code: ${a.code}\n\nThe code is personal: please do not share it.\n\nApp: ${APP_URL}\n\nIf the button or link opens a blank page or does not work, press and hold it, choose Copy, and paste the link into your browser – or type video-challenge-be.vercel.app in the address bar.\n\nKind regards,\nVideo Challenge BE`;
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:640px"><p>Dear ${esc(r.name)},</p><p>Your personal code opens the parts of the Video Challenge BE app reserved for Video Referees: <b>Drive</b> (your next match and the drive to the sports hall), <b>Chat</b>, <b>Quiz</b> and the <b>comments on the photos</b>.</p><p>Sign in with:</p><div style="background:#EAF0FE;border-radius:10px;padding:14px 18px;margin:10px 0"><div>Name: <b>${esc(r.name)}</b></div><div>Personal code: <b style="font-size:20px;letter-spacing:3px">${esc(a.code)}</b></div></div><p>The code is personal: please do not share it.</p><p><a href="${APP_URL}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:10px">Open the app</a></p><p style="color:#555;font-size:13px">If the button or link opens a blank page or does not work, press and hold it, choose Copy, and paste the link into your browser – or type video-challenge-be.vercel.app in the address bar.</p><p>Kind regards,<br>Video Challenge BE</p></div>`;
       const res = await sendMail({ to: r.email, cc: ADMIN, subject, text, html });
       await sb.from("vcbe_drive_events").insert({ referee_id: refId, kind: "code_email", detail: { ok: res.ok, channel: res.channel } });
       return json({ ok: res.ok, channel: res.channel, detail: res.ok ? "" : res.detail });
@@ -435,12 +438,17 @@ Deno.serve(async (req) => {
     const { data: a } = await sb.from("vcbe_drive_access").select("code,active,locked_until").eq("referee_id", ref.id).maybeSingle();
     const state = !a || !a.code ? "no code yet" : a.locked_until && new Date(a.locked_until).getTime() > Date.now() ? "locked after wrong codes" : !a.active ? "code set but not active" : "code active (forgot it?)";
     const note = String(body.note || "").replace(/[\r\n]+/g, " ").trim().slice(0, 300);
+    // 20/12/2026 (richiesta utente): la richiesta parte anche da Chat, Quiz e commenti sulle foto, non solo da Drive.
+    // Lo stesso codice personale apre tutte le sezioni; l'email dice da quale sezione arriva la richiesta.
+    const SECTIONS: Record<string, string> = { drive: "Drive", chat: "Chat", quiz: "Quiz", comments: "photo comments" };
+    const section = SECTIONS[String(body.section || "")] ? String(body.section) : "drive";
+    const secName = SECTIONS[section];
     const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date());
-    const subject = `[VideoReferees] Drive access request – ${ref.name}`;
-    const text = `${ref.name} asked for access to the Drive section on ${time}.\n\nCurrent status: ${state}.${note ? "\nMessage: " + note : ""}\n\nTo give access: open the app, Admin, «Drive access codes», set or generate the code for ${ref.name}, switch it On and use «Email code».\n\n${APP_URL}`;
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:640px"><p><b>${esc(ref.name)}</b> asked for access to the <b>Drive</b> section on ${esc(time)}.</p><p>Current status: <b>${esc(state)}</b>.</p>${note ? `<p>Message: ${esc(note)}</p>` : ""}<div style="background:#EAF0FE;border-radius:10px;padding:12px 16px;margin:10px 0">To give access: open the app → Admin → <b>Drive access codes</b>, set or generate the code for ${esc(ref.name)}, switch it <b>On</b> and use <b>Email code</b>.</div><p><a href="${APP_URL}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:10px">Open the app</a></p></div>`;
+    const subject = section === "drive" ? `[VideoReferees] Drive access request – ${ref.name}` : `[VideoReferees] Access code request (${secName}) – ${ref.name}`;
+    const text = `${ref.name} asked for a personal access code on ${time}, from the ${secName} section. The same code opens Drive, Chat, Quiz and photo comments.\n\nCurrent status: ${state}.${note ? "\nMessage: " + note : ""}\n\nTo give access: open the app, Admin, «Drive access codes», set or generate the code for ${ref.name}, switch it On and use «Email code».\n\n${APP_URL}`;
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:640px"><p><b>${esc(ref.name)}</b> asked for a personal access code on ${esc(time)}, from the <b>${esc(secName)}</b> section.</p><p>The same code opens Drive, Chat, Quiz and photo comments.</p><p>Current status: <b>${esc(state)}</b>.</p>${note ? `<p>Message: ${esc(note)}</p>` : ""}<div style="background:#EAF0FE;border-radius:10px;padding:12px 16px;margin:10px 0">To give access: open the app → Admin → <b>Drive access codes</b>, set or generate the code for ${esc(ref.name)}, switch it <b>On</b> and use <b>Email code</b>.</div><p><a href="${APP_URL}" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:10px">Open the app</a></p></div>`;
     const res = await sendMail({ to: ADMIN, subject, text, html });
-    await sb.from("vcbe_drive_events").insert({ referee_id: ref.id, kind: "access_request", detail: { state, note: note || null, mail: res.ok } });
+    await sb.from("vcbe_drive_events").insert({ referee_id: ref.id, kind: "access_request", detail: { state, note: note || null, section, mail: res.ok } });
     return json({ ok: res.ok, sent: res.ok });
   }
 
@@ -503,9 +511,15 @@ Deno.serve(async (req) => {
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const { data: work } = await sb.from("vcbe_drive_work").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const exm: Record<string, any> = {}; for (const e of ex || []) exm[e.match_code + "|" + e.match_date] = e;
-    const { data: lv } = await sb.from("vcbe_venues").select("team,lat,lng").not("lat", "is", null);
+    const { data: lv } = await sb.from("vcbe_venues").select("team,venue,address,lat,lng").not("lat", "is", null);
     const STOP = new Set(["volley", "volleybal", "volleyball", "vbc", "vc", "vt", "club", "dames", "heren"]);
     const words = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w));
+    const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const sameCity = (vt: any, city: string, addr: string) => { // la sala abituale è nella stessa città della designazione?
+      const hay = " " + norm((vt.venue || "") + " " + (vt.address || "")) + " ";
+      const pc = /\b(\d{4})\b/.exec(addr || ""); if (pc && /\b\d{4}\b/.test(vt.address || "")) return hay.includes(" " + pc[1] + " ");
+      const c = norm(city); return !!c && hay.includes(" " + c + " ");
+    };
     const venueByTeam = (t: string) => { const a = words(t); if (!a.length) return null; let best: any = null, sc = 0; for (const v of lv || []) { const b = words(v.team); const n = a.filter(w => b.includes(w)).length; if (n > sc) { sc = n; best = v; } } return best; };
     const t0 = Date.now(); const out: any[] = [];
     for (const m of ms || []) {
@@ -513,11 +527,21 @@ Deno.serve(async (req) => {
       const auto = m.match_date >= AUTO;
       const origin = e?.origin === "work" && work ? "work" : "home";
       const src: any = origin === "work" ? work : home;
-      const calcKey = src ? origin + ": " + src.label + " | fastest" : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
+      // v7 (13/12/2026): «| fastest2» = sala presa dall'indirizzo della designazione, mai dalla sala abituale della squadra se è in un'altra città
+      // (caso LIGD-071 Tchalou a Chapelle-lez-Herlaimont calcolata verso la Beobank Arena di Thuillies: 22,5 km invece di 7,8). Cambiando la chiave si ricalcola tutto una volta.
+      const calcKey = src ? origin + ": " + src.label + " | fastest2" : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
       if (auto && src && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
         const qs = [v.address ? cleanAddr(v.address) + ", Belgium" : "", v.name && v.city ? v.name + ", " + v.city + ", Belgium" : "", v.city ? v.city + ", Belgium" : ""].filter(Boolean);
+        // 1) indirizzo esatto della designazione (o nome sala + città); 2) sala abituale della squadra di casa SOLO se è nella stessa città;
+        // 3) centro della città della designazione. Mai la sala abituale di un'altra città: la gara può essere giocata altrove.
         let g = qs.length ? await geocode(sb, qs.slice(0, 2)) : null;
-        if (!g) { const vt = venueByTeam(m.home_team); g = vt ? { lat: vt.lat, lng: vt.lng } : (v.city ? await geocode(sb, [v.city + ", Belgium"]) : null); }
+        if (!g) { const vt = venueByTeam(m.home_team); if (vt && sameCity(vt, v.city, v.address)) g = { lat: vt.lat, lng: vt.lng }; }
+        if (!g && v.city) g = await geocode(sb, [v.city + ", Belgium"]);
+        if (!g && e && e.home_label !== calcKey && e.km != null) {
+          // sala non trovata: meglio nessun km («calcolo non ancora possibile») che i km verso la sala sbagliata
+          await sb.from("vcbe_drive_expenses").update({ km: null, km_amount: null, home_label: null, updated_at: new Date().toISOString() }).eq("referee_id", me.id).eq("match_code", m.match_code).eq("match_date", m.match_date);
+          e = { ...e, km: null, km_amount: null, home_label: null };
+        }
         if (g) {
           let km1 = 0;
           try { const rs = await valhalla([{ lat: src.lat, lng: src.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
