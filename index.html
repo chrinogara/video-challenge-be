@@ -1631,6 +1631,30 @@ textarea.bk-in{min-height:140px;resize:vertical}
 .pc-as{font-size:12px;color:#6b7280;margin-top:6px}
 .pc-cnt{display:inline-block;min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#d93025;color:#fff;font-size:10.5px;font-weight:700;margin-left:4px;vertical-align:top}
 .pc-cnt[hidden]{display:none}
+.dv-ppl-top{position:relative}
+.dv-onl{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px 6px 10px;font:600 13px var(--fb);cursor:pointer;white-space:nowrap}
+.dv-onl .dot{width:10px;height:10px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.22);flex:none}
+.dv-onl.you .dot{animation:dvOnlPulse 1.4s ease-in-out infinite}
+.dv-onl.none .dot{background:#9CA3AF;box-shadow:none}
+@keyframes dvOnlPulse{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.22)}50%{box-shadow:0 0 0 7px rgba(34,197,94,.08)}}
+@media (prefers-reduced-motion:reduce){.dv-onl.you .dot{animation:none}}
+.dv-onl-pan{position:absolute;top:calc(100% + 6px);right:12px;z-index:5;width:min(320px,calc(100vw - 24px));max-height:60vh;overflow-y:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:8px}
+.dv-onl-pan[hidden]{display:none}
+.dv-onl-pan .hd{font:700 12px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#6B7280);padding:6px 8px 4px}
+.dv-onl-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;text-align:left;padding:8px;border-radius:12px;cursor:pointer;font:inherit}
+.dv-onl-row:hover{background:rgba(127,127,127,.1)}
+.dv-onl-row .av{position:relative;flex:none;width:36px;height:36px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:grid;place-items:center;font:700 13px var(--fb)}
+.dv-onl-row .av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid var(--surface)}
+.dv-onl-row .tx{display:flex;flex-direction:column;min-width:0}
+.dv-onl-row .tx b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-onl-row .tx small{font-size:12px;color:var(--mut,#6B7280)}
+.dv-onl-row .tx small.st-you{color:#16A34A;font-weight:700}
+.dv-onl-row .tx small.st-grp,.dv-onl-row .tx small.st-chat{color:#5B9BFF;font-weight:600}
+.dv-onl-pan .empty{font-size:13.5px;color:var(--mut,#6B7280);padding:10px 8px}
+.dv-onl-pan .nt{font-size:11.5px;line-height:1.4;color:var(--mut,#6B7280);padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:4px}
+.dv-li.onl .ic{position:relative}
+.dv-li.onl .ic::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid var(--surface)}
+#dv_ppl_h.onl::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22C55E;margin-left:8px;vertical-align:middle}
 .pg-irow{display:flex;gap:14px;align-items:flex-start;padding:10px 0;font-size:14.5px;border-top:1px solid #EEE}
 .pg-irow:first-of-type{border-top:none}
 .pg-irow svg{width:22px;height:22px;color:var(--pgm);flex:0 0 auto;margin-top:1px}
@@ -3205,7 +3229,7 @@ body.vx-lock{overflow:hidden}
   <div class="dv-list" id="dv_hres"></div>
 </div></div>
 <div id="dv_ppl" class="dv-ppl" hidden role="dialog" aria-modal="true" aria-labelledby="dv_ppl_h">
-  <div class="dv-ppl-top"><button type="button" class="dv-x" onclick="dvPplBack()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button><h3 id="dv_ppl_h" data-i18n="dv_refs_t">Referees</h3><span style="flex:1"></span></div>
+  <div class="dv-ppl-top"><button type="button" class="dv-x" onclick="dvPplBack()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button><h3 id="dv_ppl_h" data-i18n="dv_refs_t">Referees</h3><span style="flex:1"></span><button type="button" class="dv-onl none" id="dv_onl_btn" onclick="dvOnlToggle()" aria-expanded="false" aria-controls="dv_onl_pan" data-i18n-aria="dv_onl_aria" aria-label="Who is online" hidden><span class="dot"></span><span id="dv_onl_n"></span></button><div class="dv-onl-pan" id="dv_onl_pan" hidden></div></div>
   <div class="dv-tabs" id="dv_ptabs" role="tablist"><button type="button" data-t="live" class="on" onclick="dvPplTab('live')" data-i18n="dv_refs_live">On the road</button><button type="button" data-t="msg" onclick="dvPplTab('msg')"><span data-i18n="dv_refs_msg">Messages</span> <span class="dv-badge in" id="dv_unread_t" hidden></span></button></div>
   <div class="dv-ppl-body" id="dv_p_live">
     <div class="dv-map dv-pmap" id="dv_pmap"></div>
@@ -5804,7 +5828,7 @@ async function dvConvsLoad(){
   var j;try{j=await dvCall("chat_convs");}catch(e){return;}if(!j||!j.ok)return;DVP.convs=j.convs;DVP.refs=j.referees||[];dvUnreadShow(dvUnreadCount(j.convs));
   var html=j.convs.map(function(c){var un=c.last_in&&c.last_in>dvSeen(c.id),l=c.last;
     var pv=l?((c.group&&!l.mine?l.from.split(" ").slice(-1)[0]+": ":(l.mine?dvT("dv_you")+": ":""))+(l.kind==="photo"?"📷 "+dvT("dv_msg_photo_l"):l.kind==="audio"?"🎤 "+dvT("dv_msg_audio_l"):l.body)):(c.group?dvT("dv_msg_all_s"):"");
-    return '<button type="button" class="dv-li" onclick="dvChatOpen(\''+c.id+'\')"><span class="ic"'+(c.group?' style="background:#FEF3C7;color:#92400E"':'')+'>'+(c.group?dvIcon("users"):esc(dvInitials(c.name)))+'</span><span class="tx"><b>'+esc(c.group?dvT("dv_msg_all"):c.name)+'</b><small'+(un?' style="color:var(--ink);font-weight:700"':'')+'>'+esc(pv)+'</small></span>'+(c.last_at?'<small class="dv-note" style="flex:none">'+esc(dvShortTime(c.last_at))+'</small>':'')+(un?'<span class="dv-badge">•</span>':'')+'</button>';}).join("");
+    return '<button type="button" class="dv-li" data-conv="'+esc(c.id)+'" onclick="dvChatOpen(\''+c.id+'\')"><span class="ic"'+(c.group?' style="background:#FEF3C7;color:#92400E"':'')+'>'+(c.group?dvIcon("users"):esc(dvInitials(c.name)))+'</span><span class="tx"><b>'+esc(c.group?dvT("dv_msg_all"):c.name)+'</b><small'+(un?' style="color:var(--ink);font-weight:700"':'')+'>'+esc(pv)+'</small></span>'+(c.last_at?'<small class="dv-note" style="flex:none">'+esc(dvShortTime(c.last_at))+'</small>':'')+(un?'<span class="dv-badge">•</span>':'')+'</button>';}).join("");
   html+='<div class="card" style="margin-top:12px"><span class="dv-lbl" data-i18n="dv_msg_new">'+esc(dvT("dv_msg_new"))+'</span><select class="dv-in" onchange="if(this.value)dvChatOpen(this.value)"><option value="">'+esc(dvT("dv_msg_pick"))+'</option>'+DVP.refs.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>';}).join("")+'</select></div>';
   dvGet("dv_convs").innerHTML='<div class="card" style="padding:4px 14px">'+html.replace('<div class="card" style="margin-top:12px">','</div><div class="card" style="margin-top:12px">');
 }
@@ -7209,6 +7233,49 @@ function pcOpen(){var p=PG.vlist&&PG.vlist[PG.vi];if(!p)return;var tok=pcToken()
           else pgToast(pgT(j._st===429?"pc_many":"pc_err"),3500);}catch(e){pgToast(pgT("pc_err"),3500);}
         btn.disabled=false;});});
   pcLoad(p);}
+/* 20/12/2026 (richiesta utente): nella chat, in alto a destra, un pallino verde con il numero di arbitri online.
+   Toccandolo si apre l'elenco: chi sta scrivendo con te (ha aperto la vostra conversazione privata), chi è nella
+   chat di gruppo, chi è nella chat, chi ha solo l'app aperta. Toccando un nome si apre la conversazione privata.
+   Visibile solo agli arbitri collegati con il codice personale; solo nomi, nessuna posizione.
+   Dati: vcbe-drive azioni online_list {conv} (registra anche dove sono io) e online_gone. */
+Object.assign(T.en,{dv_onl:"online",dv_onl_none:"Nobody online",dv_onl_t:"Online now",dv_onl_you:"Chatting with you",dv_onl_grp:"In the group chat",dv_onl_chat:"In the chat",dv_onl_app:"Online in the app",dv_onl_note:"Only Video Referees signed in with their personal code are shown. Tap a name to write to them.",dv_onl_empty:"Nobody else is online right now.",dv_onl_aria:"Who is online"});
+Object.assign(T.fr,{dv_onl:"en ligne",dv_onl_none:"Personne en ligne",dv_onl_t:"En ligne maintenant",dv_onl_you:"Discute avec vous",dv_onl_grp:"Dans le chat de groupe",dv_onl_chat:"Dans le chat",dv_onl_app:"En ligne dans l'app",dv_onl_note:"Seuls les Video Referees connectés avec leur code personnel apparaissent. Touchez un nom pour lui écrire.",dv_onl_empty:"Personne d'autre n'est en ligne pour le moment.",dv_onl_aria:"Qui est en ligne"});
+Object.assign(T.nl,{dv_onl:"online",dv_onl_none:"Niemand online",dv_onl_t:"Nu online",dv_onl_you:"Chat met jou",dv_onl_grp:"In de groepschat",dv_onl_chat:"In de chat",dv_onl_app:"Online in de app",dv_onl_note:"Alleen Video Referees die met hun persoonlijke code zijn aangemeld, worden getoond. Tik op een naam om te schrijven.",dv_onl_empty:"Er is nu niemand anders online.",dv_onl_aria:"Wie is online"});
+var ONL={list:[],ids:{},timer:null,busy:false};
+function dvOnlConv(){return DVP.conv||"list";}
+async function dvOnlLoad(){
+  if(!DV.token||dvGet("dv_ppl").hidden||ONL.busy)return;ONL.busy=true;
+  var j=null;try{j=await dvCall("online_list",{conv:dvOnlConv()});}catch(e){}
+  ONL.busy=false;if(!j||!j.ok)return;
+  ONL.list=j.online||[];ONL.ids={};ONL.list.forEach(function(o){ONL.ids[o.id]=o;});
+  dvOnlRender();dvOnlMarks();}
+function dvOnlState(o){return o.with_you?"you":o.in_group?"grp":o.in_chat?"chat":"app";}
+function dvOnlRender(){
+  var b=dvGet("dv_onl_btn"),n=ONL.list.length;if(!b)return;b.hidden=false;
+  dvGet("dv_onl_n").textContent=n?n+" "+dvT("dv_onl"):dvT("dv_onl_none");b.classList.toggle("none",!n);
+  b.classList.toggle("you",ONL.list.some(function(o){return o.with_you;}));
+  var p=dvGet("dv_onl_pan");if(p.hidden)return;
+  var rows=ONL.list.map(function(o){var s=dvOnlState(o);
+    return '<button type="button" class="dv-onl-row" data-id="'+esc(o.id)+'"><span class="av">'+esc(dvInitials(o.name))+'<i></i></span><span class="tx"><b>'+esc(o.name)+'</b><small class="st-'+s+'">'+esc(dvT("dv_onl_"+s))+'</small></span></button>';}).join("");
+  p.innerHTML='<div class="hd">'+esc(dvT("dv_onl_t"))+'</div>'+(rows||'<div class="empty">'+esc(dvT("dv_onl_empty"))+'</div>')+'<div class="nt">'+esc(dvT("dv_onl_note"))+'</div>';
+  p.querySelectorAll("[data-id]").forEach(function(r){r.addEventListener("click",function(){dvOnlClose();dvChatOpen(r.getAttribute("data-id"));});});}
+/* pallino verde sugli avatar delle conversazioni e accanto al nome nella chat privata */
+function dvOnlMarks(){
+  document.querySelectorAll("#dv_convs [data-conv]").forEach(function(el){var o=ONL.ids[el.getAttribute("data-conv")];el.classList.toggle("onl",!!o);});
+  var h=dvGet("dv_ppl_h");if(h)h.classList.toggle("onl",!!(DVP.conv&&DVP.conv!=="all"&&ONL.ids[DVP.conv]));}
+function dvOnlToggle(){var p=dvGet("dv_onl_pan");p.hidden=!p.hidden;dvGet("dv_onl_btn").setAttribute("aria-expanded",p.hidden?"false":"true");if(!p.hidden){dvOnlRender();dvOnlLoad();}}
+function dvOnlClose(){var p=dvGet("dv_onl_pan");if(p&&!p.hidden){p.hidden=true;dvGet("dv_onl_btn").setAttribute("aria-expanded","false");}}
+document.addEventListener("click",function(e){var p=dvGet("dv_onl_pan");if(!p||p.hidden)return;if(e.target.closest("#dv_onl_pan")||e.target.closest("#dv_onl_btn"))return;dvOnlClose();});
+/* aggancio a apertura/chiusura della chat e ai cambi di conversazione */
+(function(){
+  var _open=dvPplOpen,_close=dvPplClose,_tab=dvPplTab,_chat=dvChatOpen,_conv=dvConvsLoad;
+  dvPplOpen=function(){var r=_open.apply(this,arguments);clearInterval(ONL.timer);ONL.timer=setInterval(dvOnlLoad,15000);dvOnlLoad();return r;};
+  dvPplClose=function(){var was=!dvGet("dv_ppl").hidden;var r=_close.apply(this,arguments);clearInterval(ONL.timer);dvOnlClose();if(was&&DV.token)dvCall("online_gone").catch(function(){});return r;};
+  dvPplTab=function(){var r=_tab.apply(this,arguments);dvOnlClose();if(!dvGet("dv_ppl").hidden)dvOnlLoad();return r;};
+  dvChatOpen=async function(){dvOnlClose();var p=_chat.apply(this,arguments);setTimeout(dvOnlLoad,300);return p;};
+  dvConvsLoad=async function(){var r=await _conv.apply(this,arguments);dvOnlMarks();return r;};
+})();
+window.addEventListener("pagehide",function(){try{if(DV.token&&!dvGet("dv_ppl").hidden)navigator.sendBeacon&&navigator.sendBeacon(FN+"/vcbe-drive",new Blob([JSON.stringify({action:"online_gone",token:DV.token})],{type:"text/plain"}));}catch(e){}});
 var CH={pending:false};
 function chatAfterLogin(){if(typeof PC!=="undefined"&&PC.pending){var pid=PC.pending;PC.pending=null;setTimeout(function(){if(!DV.token)return;pgOpen({photo:pid});setTimeout(pcOpen,150);},250);return;}
   if(!CH.pending)return;CH.pending=false;setTimeout(function(){if(DV.token)dvPplOpen("msg");},200);}
