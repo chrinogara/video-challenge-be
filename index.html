@@ -2708,7 +2708,7 @@ body.vx-lock{overflow:hidden}
               <button type="button" class="btn dv-big" onclick="dvStartNav()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8z"/></svg> <span data-i18n="dv_start">Start drive</span></button>
               <div class="dv-ext"><a id="dv_waze" href="#" target="_blank" rel="noopener" data-i18n="dv_waze">Open in Waze</a><a id="dv_gmaps" href="#" target="_blank" rel="noopener" data-i18n="dv_gmaps">Open in Google Maps</a></div>
               <p class="dv-note" id="dv_rnote" hidden data-i18n="dv_rnote">The backup route service could not apply your route options.</p>
-              <p class="dv-note" data-i18n="dv_traffic_note">Drive times are calculated without live traffic: check the traffic with the reports of the other referees.</p>
+              <p class="dv-note" id="dv_trnote" data-i18n="dv_traffic_note">Drive times are calculated without live traffic: check the traffic with the reports of the other referees.</p>
             </div>
           </div>
 
@@ -3717,6 +3717,10 @@ dva_st_on:"Actief",dva_st_off:"Niet actief",dva_st_none:"Geen code",dva_st_lock:
 dva_last:"Laatst aangemeld {d} {t}",dva_never:"Nooit aangemeld",dva_noev:"Nog geen activiteit.",dva_len_err:"De code moet 4 tot 8 cijfers hebben.",dva_saved:"Opgeslagen.",dva_on_ok:"Toegang aangezet.",dva_off_ok:"Toegang uitgezet.",dva_unlocked:"Gedeblokkeerd.",
 dva_signout_q:"Deze scheidsrechter afmelden op al zijn telefoons?",dva_email_q:"De code per e-mail naar deze scheidsrechter sturen (vanaf cnogara25, kopie naar u)?",dva_email_ok:"Code per e-mail verstuurd.",dva_genall_q:"Een code aanmaken voor elke scheidsrechter zonder code? De nieuwe codes blijven Uit tot u ze aanzet.",dva_require_q:"Zonder code kan iedereen met de link van de app Drive openen door een naam te kiezen. Doorgaan?",
 dva_ev_login:"aangemeld",dva_ev_arrived:"aangekomen",dva_ev_plan:"rit gepland",dva_ev_drive_start:"rit gestart",dva_ev_drive_end:"rit beëindigd",dva_ev_share:"rit gedeeld",dva_ev_locked:"geblokkeerd na foute codes",dva_ev_code_email:"code gemaild",dva_ev_access_request:"toegang aangevraagd"});
+/* Google Maps in Drive (21/12/2026) */
+Object.assign(T.en,{dv_traffic_g:"Drive times include the traffic Google expects at the time you chose. Orange = slow, red = traffic jam.",dv_hint_leave_g:"We show when you will arrive, with the traffic expected at that time.",dv_tr_delay:"+{n} min traffic"});
+Object.assign(T.fr,{dv_traffic_g:"Les temps de trajet comprennent le trafic prévu par Google à l'heure choisie. Orange = ralenti, rouge = bouchon.",dv_hint_leave_g:"Nous indiquons l'heure d'arrivée, avec le trafic prévu à ce moment-là.",dv_tr_delay:"+{n} min de trafic"});
+Object.assign(T.nl,{dv_traffic_g:"De rittijden houden rekening met het verkeer dat Google verwacht op het gekozen uur. Oranje = traag, rood = file.",dv_hint_leave_g:"We tonen wanneer je aankomt, met het verwachte verkeer op dat moment.",dv_tr_delay:"+{n} min verkeer"});
 /* Drive v3 (10/11/2026): home address, points of interest, teams, referees on the road, messages, traffic radio */
 Object.assign(T.en,{dv_home_t:"Your home address",dv_home_s:"Set it once: you can start from home or drive home with one tap.",dv_home_set:"Set my home address",dv_home_chg:"Change",dv_home_go:"Drive home",dv_home_del:"Remove",dv_home_q:"Street, number and town",dv_home_gps:"I'm at home now: use my position",dv_home_saved:"Home address saved.",dv_home_none:"Set your home address first (Drive, top of the page).",dv_home_from:"Start from home",dv_home:"Home",dv_home_name:"Home",dv_home_goq:"Drive home now?",dv_home_arr:"You are home. Drive ended.",dv_home_priv:"Only you can see it.",
 dv_s_charge:"Charging",dv_s_food:"Restaurant",dv_poi_busy:"The map service is busy. Try again in a moment.",dv_poi_ahead:"Near you and along the route",
@@ -5043,6 +5047,7 @@ async function dvCall(action,payload){
   var res=await fetch(FN+"/vcbe-drive",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   var j=null;try{j=await res.json();}catch(e){j={ok:false,error:"bad response"};}
   if(res.status===401&&action!=="login"&&!/^adm_/.test(action)){dvForget();dvShow("login");}
+  if(action==="me"&&j&&j.ok)DV.gmaps=j.gmaps||null; /* 21/12/2026: Google Maps (tuiles) se la chiave è configurata sul server */
   return j||{};
 }
 function dvSaveToken(t,keep){try{localStorage.removeItem(DV_TOKEN_KEY);sessionStorage.removeItem(DV_TOKEN_KEY);(keep?localStorage:sessionStorage).setItem(DV_TOKEN_KEY,t);}catch(e){}DV.token=t;}
@@ -5368,7 +5373,7 @@ function dvPlanMode(m,silent){
   var ch=dvGet("dv_tchips"),t=DV.target,mm=t&&t.match;
   if(m==="arrive"&&mm){var k=dvAt(mm.match_date,mm.match_time);ch.innerHTML=[120,90,60].map(function(b){var d=new Date(k.getTime()-b*60000);return '<button class="chip'+(dvHM(d)===dvGet("dv_time").value?' on':'')+'" onclick="dvSetTime(\''+dvHM(d)+'\')">'+dvHM(d)+(b===DV_ARRIVE_BEFORE?' · '+esc(dvT("dv_recommended")):'')+'</button>';}).join("");ch.hidden=false;}
   else{ch.innerHTML="";ch.hidden=true;}
-  dvGet("dv_phint").textContent=m==="arrive"?dvT("dv_hint_arrive",{n:dvDur(DV_ARRIVE_BEFORE)}):dvT("dv_hint_leave");
+  dvGet("dv_phint").textContent=m==="arrive"?dvT("dv_hint_arrive",{n:dvDur(DV_ARRIVE_BEFORE)}):dvT(DV.gmaps?"dv_hint_leave_g":"dv_hint_leave");
   if(!silent){if(m==="leave"){var d=new Date(Date.now()+10*60000);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);dvGet("dv_time").value=dvHM(d);dvGet("dv_date").value=dvISO(d);}else if(mm){dvGet("dv_time").value=dvHM(dvRecArrive(mm));dvGet("dv_date").value=mm.match_date;}dvPlanMode(m,true);dvTimes();}
 }
 function dvSetTime(v){dvGet("dv_time").value=v;dvPlanMode(DV.plan.mode,true);dvTimes();}
@@ -5401,7 +5406,11 @@ async function dvCompute(){
   var t=DV.target;if(!t||t.lat==null){dvRes("nocoord");return;}
   if(!DV.origin){dvRes("noorigin");return;}
   dvRes("wait");
-  try{var j=await dvCall("route",{from:{lat:DV.origin.lat,lng:DV.origin.lng},to:{lat:t.lat,lng:t.lng},avoid:DV.plan.avoid,lang:LANG});
+  /* 21/12/2026: con Google il tempo di strada tiene conto del traffico previsto all'ora scelta (partenza, o arrivo entro) */
+  var body={from:{lat:DV.origin.lat,lng:DV.origin.lng},to:{lat:t.lat,lng:t.lng},avoid:DV.plan.avoid,lang:LANG};
+  var at=dvAt(dvGet("dv_date").value,dvGet("dv_time").value);DV._trKey=dvTrKey();
+  if(dvGet("dv_date").value&&dvGet("dv_time").value&&!isNaN(at.getTime())){if(DV.plan.mode==="arrive")body.arrive_by=at.toISOString();else body.depart_at=at.toISOString();}
+  try{var j=await dvCall("route",body);
     if(!j.ok||!j.routes||!j.routes.length){dvRes("err");return;}
     DV.routes=j.routes;DV.sel=0;DV.engine=j.routes[0].engine;dvTimes();
   }catch(e){dvRes("err");}
@@ -5412,9 +5421,12 @@ function dvPlanTimes(rt){
   if(DV.plan.mode==="arrive"){var leave=new Date(at.getTime()-(drive+DV_MARGIN)*60000);return {leave:leave,arrive:at,drive:drive,km:r.km};}
   return {leave:at,arrive:new Date(at.getTime()+drive*60000),drive:drive,km:r.km};
 }
+function dvTrKey(){return DV.plan.mode+"|"+dvGet("dv_date").value+"|"+dvGet("dv_time").value;}
 function dvTimes(){
   DV.plan.date=dvGet("dv_date").value;DV.plan.time=dvGet("dv_time").value;
   if(!DV.routes.length)return;
+  /* ora o giorno cambiati: con Google si ricalcola il traffico per la nuova ora (dopo 700 ms, una volta sola) */
+  if(DV.engine==="google"&&DV._trKey&&DV._trKey!==dvTrKey()){clearTimeout(DV._trT);DV._trT=setTimeout(function(){if(DV._trKey!==dvTrKey())dvCompute();},700);}
   var p=dvPlanTimes(),late=p.leave.getTime()<Date.now()-60000,ar=DV.plan.mode==="arrive";
   dvRes("ok",'<div class="big"><small>'+esc(dvT(ar?"dv_leave_at":"dv_arrive_at"))+'</small><b>'+dvHM(ar?p.leave:p.arrive)+'</b></div><div class="det"><b>'+esc(dvT("dv_drive",{d:dvDur(p.drive),k:p.km}))+'</b>'+(ar?esc(dvT("dv_margin",{n:DV_MARGIN})):"")+(late?'<div style="color:var(--bad);font-weight:700;margin-top:4px">'+esc(dvT("dv_late"))+'</div>':'')+'</div>');
 }
@@ -5474,7 +5486,15 @@ function dvLeaflet(){
     s.onerror=function(){dvLeaflet._p=null;rej(new Error("leaflet"));};document.head.appendChild(s);});
   return dvLeaflet._p;
 }
-function dvTiles(map){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);}
+/* 21/12/2026: mappa Google (Map Tiles API) se il server dà una sessione; se le tuiles non caricano (4 errori prima della prima) si torna a OpenStreetMap */
+function dvOsm(map){return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);}
+function dvTiles(map){
+  var g=DV.gmaps;if(!g||!g.session||!g.key||DV.gFail){dvOsm(map);return;}
+  var lay=L.tileLayer("https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session="+encodeURIComponent(g.session)+"&key="+encodeURIComponent(g.key),{maxZoom:21,maxNativeZoom:21,attribution:"Google · Map data ©"+new Date().getFullYear()+" Google"});
+  var ok=false,err=0;lay.on("tileload",function(){ok=true;});
+  lay.on("tileerror",function(){if(!ok&&++err>=4){DV.gFail=true;map.removeLayer(lay);dvOsm(map);}});
+  lay.addTo(map);map.getContainer().classList.add("dv-gmap");
+}
 function dvDecode(str){var index=0,lat=0,lng=0,out=[];while(index<str.length){var b,shift=0,result=0;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5;}while(b>=32);lat+=(result&1)?~(result>>1):(result>>1);shift=0;result=0;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5;}while(b>=32);lng+=(result&1)?~(result>>1):(result>>1);out.push([lat/1e6,lng/1e6]);}return out;}
 function dvDestIcon(){return L.divIcon({className:"",iconSize:[30,38],iconAnchor:[15,37],html:'<svg class="dv-dest-pin" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 37C15 37 28 22 28 14A13 13 0 0 0 2 14C2 22 15 37 15 37Z" fill="#A3E635" stroke="#1A2E05" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#1A2E05"/></svg>'});}
 function dvMeIcon(){return L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<div class="dv-me-pin"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg></div>'});}
@@ -5491,19 +5511,22 @@ async function dvSeeRoutes(){
   dvGet("dv_waze").href="https://waze.com/ul?ll="+t.lat+"%2C"+t.lng+"&navigate=yes";
   dvGet("dv_gmaps").href="https://www.google.com/maps/dir/?api=1&destination="+t.lat+"%2C"+t.lng+"&travelmode=driving";
   dvGet("dv_rnote").hidden=DV.engine!=="osrm"||!(DV.plan.avoid.motorways||DV.plan.avoid.tolls||DV.plan.avoid.ferries);
+  dvGet("dv_trnote").textContent=dvT(DV.engine==="google"?"dv_traffic_g":"dv_traffic_note");
 }
 function dvDrawRoutes(){
   if(!DV.rmap)return;var map=DV.rmap;if(DV.rlayer)map.removeLayer(DV.rlayer);
   var g=L.featureGroup();
   DV.routes.forEach(function(r,i){if(i===DV.sel)return;var pts=dvDecode(r.shape);L.polyline(pts,{color:"#93A3C8",weight:7,opacity:.85}).on("click",function(){dvPickRoute(i);}).addTo(g);});
   var s=DV.routes[DV.sel],sp=dvDecode(s.shape);
-  L.polyline(sp,{color:"#1D4ED8",weight:10,opacity:.9}).addTo(g);L.polyline(sp,{color:"#2563EB",weight:6}).addTo(g);
+  L.polyline(sp,{color:"#1D4ED8",weight:10,opacity:.9}).addTo(g);L.polyline(sp,{color:"#2563EB",weight:6}).addTo(g);dvTrafficLines(s,sp,6).forEach(function(l){l.addTo(g);});
   L.marker(sp[0],{icon:dvMeIcon()}).addTo(g);L.marker(sp[sp.length-1],{icon:dvDestIcon()}).addTo(g);
   g.addTo(map);DV.rlayer=g;setTimeout(function(){map.invalidateSize();map.fitBounds(g.getBounds(),{padding:[24,24]});},80);
 }
+/* tratti rallentati (arancione) e in coda (rosso) del percorso Google */
+function dvTrafficLines(r,pts,w){return (r&&r.traffic||[]).map(function(x){var seg=pts.slice(x[0],(x[1]||x[0])+1);return seg.length>1?L.polyline(seg,{color:x[2]===2?"#DC2626":"#F59E0B",weight:w,opacity:1,interactive:false}):null;}).filter(Boolean);}
 function dvRenderRouteList(){
   dvGet("dv_rlist").innerHTML=DV.routes.map(function(r,i){var p=dvPlanTimes(r),fast=i===0;
-    var tags=(fast?'<span class="dv-tag ok">'+esc(dvT("dv_fastest"))+'</span>':'')+(r.toll?'<span class="dv-tag warn">'+esc(dvT("dv_toll"))+'</span>':'')+(r.motorway?'<span class="dv-tag">'+esc(dvT("dv_motorway"))+'</span>':'');
+    var tags=(fast?'<span class="dv-tag ok">'+esc(dvT("dv_fastest"))+'</span>':'')+(r.delay_s>=120?'<span class="dv-tag warn">'+esc(dvT("dv_tr_delay",{n:Math.round(r.delay_s/60)}))+'</span>':'')+(r.toll?'<span class="dv-tag warn">'+esc(dvT("dv_toll"))+'</span>':'')+(r.motorway?'<span class="dv-tag">'+esc(dvT("dv_motorway"))+'</span>':'');
     var when=DV.plan.mode==="arrive"?dvT("dv_leave_line",{l:dvHM(p.leave)}):dvT("dv_arrive_line",{a:dvHM(p.arrive)});
     return '<button class="dv-rt'+(i===DV.sel?' on':'')+'" onclick="dvPickRoute('+i+')"><span class="t"><b>'+dvDur(Math.ceil(r.time_s/60))+'</b><small>'+r.km+' km</small></span><span class="v">'+esc(r.roads&&r.roads.length?dvT("dv_via",{r:r.roads.join(", ")}):dvT("dv_route_n",{n:i+1}))+'</span><span class="dv-note">'+esc(when)+'</span>'+(tags?'<span class="f">'+tags+'</span>':'')+'</button>';}).join("");
 }
@@ -5520,6 +5543,7 @@ function dvSetRoute(r){
   N.route=r;N.pts=pts;N.cum=cum;N.total=cum[cum.length-1]||1;N.idx=0;N.off=0;N.spoken={};N.alerted=N.alerted||{};
   if(N.line)N.map.removeLayer(N.line);if(N.line2)N.map.removeLayer(N.line2);
   N.line2=L.polyline(pts,{color:"#1D4ED8",weight:12,opacity:.9}).addTo(N.map);N.line=L.polyline(pts,{color:"#2563EB",weight:7}).addTo(N.map);
+  (N.trLines||[]).forEach(function(l){N.map.removeLayer(l);});N.trLines=dvTrafficLines(r,pts,7);N.trLines.forEach(function(l){l.addTo(N.map);});
   if(N.dest)N.map.removeLayer(N.dest);N.dest=L.marker(pts[pts.length-1],{icon:dvDestIcon()}).addTo(N.map);
   if(N.viaM){N.map.removeLayer(N.viaM);N.viaM=null;}if(N.via)N.viaM=L.marker([N.via.lat,N.via.lng],{icon:dvRepIcon("hazard")}).addTo(N.map);
 }

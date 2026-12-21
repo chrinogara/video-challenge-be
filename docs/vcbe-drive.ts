@@ -98,9 +98,16 @@ async function photon(q: string, extra = ""): Promise<any[]> {
 async function geocode(sb: any, queries: string[]): Promise<{ lat: number; lng: number } | null> {
   for (const q0 of queries) {
     const q = q0.replace(/\s+/g, " ").trim(); if (!q) continue;
+    let hit: any = null;
+    if (GKEY) { // Google: cache con prefisso «g:» così le coordinate OpenStreetMap già salvate non vengono riusate
+      const gq = "g:" + q;
+      const { data: gc } = await sb.from("vcbe_geo_cache").select("lat,lng").eq("q", gq).maybeSingle();
+      if (gc && gc.lat != null) return { lat: gc.lat, lng: gc.lng };
+      try { const r = (await gPlaces(q, { max: 1 }))[0]; if (r) { await sb.from("vcbe_geo_cache").upsert({ q: gq, lat: r.lat, lng: r.lng, label: r.label }); return { lat: r.lat, lng: r.lng }; } } catch (_) { /* ripiego OpenStreetMap */ }
+    }
     const { data: c } = await sb.from("vcbe_geo_cache").select("lat,lng").eq("q", q).maybeSingle();
     if (c && c.lat != null) return { lat: c.lat, lng: c.lng };
-    let hit: any = (await photon(q, "&limit=3&lat=50.6&lon=4.5")).find((x: any) => x.cc === "BE" && Number.isFinite(x.lat));
+    if (!hit) hit = (await photon(q, "&limit=3&lat=50.6&lon=4.5")).find((x: any) => x.cc === "BE" && Number.isFinite(x.lat));
     if (!hit) { const n = await nominatim(q, "&limit=1&countrycodes=be"); if (n && n[0]) hit = { lat: Number(n[0].lat), lon: Number(n[0].lon), display_name: n[0].display_name }; }
     if (hit) { await sb.from("vcbe_geo_cache").upsert({ q, lat: hit.lat, lng: hit.lon, label: String(hit.display_name || "") }); return { lat: hit.lat, lng: hit.lon }; }
   }
@@ -264,6 +271,114 @@ async function osrm(locs: any[], lang: string, alternates: boolean) {
     }
     return { engine: "osrm", time_s: Math.round(rt.duration || 0), km: Math.round((rt.distance || 0) / 100) / 10, toll: false, motorway: false, via: (rt.legs || []).length > 1, roads: [], shape: encode6(pts), maneuvers: man };
   });
+}
+
+// ---------- Google Maps Platform (21/12/2026, richiesta utente: «quando uno entra in Drive, che sia Google a gestire tutto»,
+// anche i km delle note spese, più precisi). Chiave «Video Challenge» di Google Cloud (cnogara25), limitata al referente
+// https://video-challenge-be.vercel.app/* : il server la usa mandando quel Referer, l'app la riceve solo con una sessione Drive
+// per le tuiles della mappa. Secret Supabase VCBE_GOOGLE_MAPS_KEY. Senza chiave, o se Google rifiuta: Valhalla/OSRM/Photon come prima.
+// La Geocoding API rifiuta le chiavi limitate per sito: indirizzi → Places Text Search; l'indirizzo dalla posizione GPS (reverse) resta Photon.
+const GKEY = (Deno.env.get("VCBE_GOOGLE_MAPS_KEY") || "").trim();
+const GREF = APP_URL + "/";
+const GLANG: Record<string, string> = { en: "en-GB", fr: "fr-BE", nl: "nl-BE" };
+async function gpost(url: string, body: unknown, mask?: string, ms = 15000): Promise<any> {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const h: Record<string, string> = { "Content-Type": "application/json", "X-Goog-Api-Key": GKEY, "Referer": GREF };
+    if (mask) h["X-Goog-FieldMask"] = mask;
+    const r = await fetch(url, { method: "POST", headers: h, body: JSON.stringify(body), signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("google " + r.status + " " + String(j?.error?.message || "").slice(0, 160));
+    return j;
+  } finally { clearTimeout(t); }
+}
+function decode5(str: string): number[][] {
+  let index = 0, lat = 0, lng = 0; const out: number[][] = [];
+  while (index < str.length) {
+    let b, shift = 0, result = 0;
+    do { b = str.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+    shift = 0; result = 0;
+    do { b = str.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+// manovre Google → codici Valhalla usati dall'app per le frecce
+const GMAN: Record<string, number> = { DEPART: 1, TURN_LEFT: 15, TURN_SHARP_LEFT: 14, TURN_SLIGHT_LEFT: 16, TURN_RIGHT: 10, TURN_SHARP_RIGHT: 11, TURN_SLIGHT_RIGHT: 9,
+  UTURN_LEFT: 13, UTURN_RIGHT: 12, STRAIGHT: 8, NAME_CHANGE: 8, RAMP_LEFT: 19, RAMP_RIGHT: 18, FORK_LEFT: 24, FORK_RIGHT: 23, MERGE: 25, ROUNDABOUT_LEFT: 26, ROUNDABOUT_RIGHT: 26, FERRY: 8, FERRY_TRAIN: 8 };
+const secs = (d: any) => (d ? parseFloat(String(d)) || 0 : 0);
+let G_SESSION: { session: string; expiry: number } | null = null;
+async function gTiles(): Promise<any> {
+  if (!GKEY) return null;
+  if (G_SESSION && G_SESSION.expiry * 1000 > Date.now() + 3600000) return { key: GKEY, ...G_SESSION };
+  try {
+    const j = await gpost("https://tile.googleapis.com/v1/createSession", { mapType: "roadmap", language: "en", region: "BE" }, undefined, 8000);
+    if (!j.session) return null;
+    G_SESSION = { session: j.session, expiry: Number(j.expiry) || Math.floor(Date.now() / 1000) + 86400 };
+    return { key: GKEY, ...G_SESSION };
+  } catch (_) { return null; }
+}
+// percorso Google (Routes API). traffic=true: traffico previsto all'ora di partenza (o adesso); false: senza traffico (km delle note spese)
+async function googleRoutes(locs: any[], avoid: any, lang: string, alternates: boolean, departAt: string | null, traffic = true): Promise<any[]> {
+  const wp = (p: any) => ({ location: { latLng: { latitude: num(p.lat), longitude: num(p.lng) } } });
+  const via = locs.length > 2;
+  const req: any = { origin: wp(locs[0]), destination: wp(locs[locs.length - 1]), travelMode: "DRIVE", languageCode: GLANG[lang] || "en-GB", regionCode: "BE", units: "METRIC",
+    routingPreference: traffic ? "TRAFFIC_AWARE" : "TRAFFIC_UNAWARE", polylineQuality: "HIGH_QUALITY",
+    routeModifiers: { avoidTolls: !!avoid?.tolls, avoidHighways: !!avoid?.motorways, avoidFerries: !!avoid?.ferries } };
+  if (via) req.intermediates = locs.slice(1, -1).map(wp);
+  if (alternates && !via) req.computeAlternativeRoutes = true;
+  if (traffic) req.extraComputations = ["TRAFFIC_ON_POLYLINE", "TOLLS"];
+  if (departAt && new Date(departAt).getTime() > Date.now() + 60000) req.departureTime = new Date(departAt).toISOString();
+  const mask = "routes.distanceMeters,routes.duration,routes.staticDuration,routes.polyline.encodedPolyline,routes.description,routes.travelAdvisory.tollInfo,routes.travelAdvisory.speedReadingIntervals,routes.legs.steps.distanceMeters,routes.legs.steps.staticDuration,routes.legs.steps.startLocation,routes.legs.steps.navigationInstruction";
+  const j = await gpost("https://routes.googleapis.com/directions/v2:computeRoutes", req, mask);
+  const L = OT[lang] || OT.en;
+  return (j.routes || []).map((rt: any) => {
+    const pts = decode5(rt.polyline?.encodedPolyline || ""); const man: any[] = []; let idx = 0, first = true;
+    for (const leg of rt.legs || []) for (const st of leg.steps || []) {
+      const ni = st.navigationInstruction || {}; const ll = st.startLocation?.latLng || {};
+      let best = idx, bd = 1e9;
+      for (let k = idx; k < pts.length; k++) { const d = Math.abs(pts[k][0] - num(ll.latitude)) + Math.abs(pts[k][1] - num(ll.longitude)); if (d < bd) { bd = d; best = k; } if (d < 2e-5) break; }
+      idx = best;
+      const text = String(ni.instructions || "").replace(/\s*\n\s*/g, ". ").trim() || (first ? L.depart : L.straight);
+      man.push({ type: first ? 1 : (GMAN[ni.maneuver] ?? 8), text, pre: text, alert: "", post: "", street: "", km: num(st.distanceMeters) / 1000, s: secs(st.staticDuration), i: best, exit: null });
+      first = false;
+    }
+    man.push({ type: 4, text: L.arrive, pre: L.arrive, alert: "", post: "", street: "", km: 0, s: 0, i: Math.max(0, pts.length - 1), exit: null });
+    const tr = (rt.travelAdvisory?.speedReadingIntervals || []).filter((x: any) => x.speed && x.speed !== "NORMAL")
+      .map((x: any) => [Number(x.startPolylinePointIndex || 0), Number(x.endPolylinePointIndex || 0), x.speed === "TRAFFIC_JAM" ? 2 : 1]);
+    const t = Math.round(secs(rt.duration)), t0 = Math.round(secs(rt.staticDuration || rt.duration));
+    return { engine: "google", time_s: t, static_s: t0, delay_s: Math.max(0, t - t0), km: Math.round(num(rt.distanceMeters) / 100) / 10,
+      toll: !!rt.travelAdvisory?.tollInfo, motorway: false, via, roads: rt.description ? [String(rt.description).slice(0, 60)] : [], shape: encode6(pts), maneuvers: man, traffic: tr };
+  });
+}
+// indirizzo → coordinate (Places Text Search, bias sul Belgio)
+async function gPlaces(q: string, opt: { lat?: number; lng?: number; radius?: number; max?: number; type?: string } = {}): Promise<any[]> {
+  const body: any = { textQuery: q, languageCode: "en", regionCode: "BE", pageSize: opt.max || 6 };
+  if (opt.type) body.includedType = opt.type;
+  body.locationBias = { circle: { center: { latitude: opt.lat ?? 50.6, longitude: opt.lng ?? 4.5 }, radius: opt.radius || 50000 } };
+  const j = await gpost("https://places.googleapis.com/v1/places:searchText", body, "places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location", 10000);
+  return (j.places || []).filter((p: any) => p.location).map((p: any) => ({ name: String(p.displayName?.text || "").slice(0, 80), label: String(p.formattedAddress || p.shortFormattedAddress || "").slice(0, 160), lat: p.location.latitude, lng: p.location.longitude }));
+}
+const GPOI: Record<string, string[]> = { parking: ["parking"], fuel: ["gas_station"], charging: ["electric_vehicle_charging_station"], cafe: ["cafe", "coffee_shop", "fast_food_restaurant"], restaurant: ["restaurant"] };
+const GFUEL: Record<string, string> = { REGULAR_UNLEADED: "95", SP95_E10: "E10", MIDGRADE: "95+", PREMIUM: "98", SP98: "98", DIESEL: "Diesel", PREMIUM_DIESEL: "Diesel+", LPG: "LPG", E85: "E85" };
+async function gPoi(kind: string, pts: { lat: number; lng: number }[]): Promise<any[]> {
+  const types = GPOI[kind]; if (!types) return [];
+  const radius = kind === "parking" ? 2500 : kind === "charging" ? 8000 : 6000;
+  const mask = "places.displayName,places.shortFormattedAddress,places.location,places.currentOpeningHours.openNow,places.fuelOptions,places.evChargeOptions";
+  const all = await Promise.all(pts.slice(0, 3).map(p => gpost("https://places.googleapis.com/v1/places:searchNearby",
+    { includedTypes: types, maxResultCount: 20, rankPreference: "DISTANCE", languageCode: "en", regionCode: "BE", locationRestriction: { circle: { center: { latitude: p.lat, longitude: p.lng }, radius } } }, mask, 10000).catch(() => ({}))));
+  const out: any[] = [];
+  for (const j of all) for (const x of (j.places || [])) {
+    if (!x.location) continue;
+    const extra: string[] = [];
+    if (x.currentOpeningHours && x.currentOpeningHours.openNow === false) extra.push("closed now");
+    for (const f of (x.fuelOptions?.fuelPrices || [])) { const k = GFUEL[f.type]; const pr = f.price; if (k && pr && (k === "E10" || k === "95" || k === "98" || k === "Diesel")) extra.push(k + " " + (Number(pr.units || 0) + Number(pr.nanos || 0) / 1e9).toFixed(3).replace(".", ",") + " €"); }
+    const ev = x.evChargeOptions; if (ev) { let kw = 0, av = 0, tot = 0; for (const a of ev.connectorAggregation || []) { kw = Math.max(kw, Number(a.maxChargeRateKw || 0)); tot += Number(a.count || 0); if (a.availableCount != null) av += Number(a.availableCount); } extra.push((tot || ev.connectorCount || 0) + "× " + (kw ? Math.round(kw) + " kW" : "") + (av ? " · " + av + " free" : "")); }
+    out.push({ name: String(x.displayName?.text || "").slice(0, 80), label: [String(x.shortFormattedAddress || ""), extra.join(" · ")].filter(Boolean).join(" · ").slice(0, 160), lat: x.location.latitude, lng: x.location.longitude, brand: "" });
+  }
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -478,7 +593,7 @@ Deno.serve(async (req) => {
     }
     const { data: home } = await sb.from("vcbe_drive_home").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
     const { data: work } = await sb.from("vcbe_drive_work").select("label,lat,lng").eq("referee_id", me.id).maybeSingle();
-    return json({ ok: true, id: me.id, name: me.name, matches: out, home: home || null, work: work || null, settings: { session_days: S.session_days } });
+    return json({ ok: true, id: me.id, name: me.name, matches: out, home: home || null, work: work || null, settings: { session_days: S.session_days }, gmaps: await gTiles() });
   }
 
 
@@ -529,8 +644,12 @@ Deno.serve(async (req) => {
       const src: any = origin === "work" ? work : home;
       // v7 (13/12/2026): «| fastest2» = sala presa dall'indirizzo della designazione, mai dalla sala abituale della squadra se è in un'altra città
       // (caso LIGD-071 Tchalou a Chapelle-lez-Herlaimont calcolata verso la Beobank Arena di Thuillies: 22,5 km invece di 7,8). Cambiando la chiave si ricalcola tutto una volta.
-      const calcKey = src ? origin + ": " + src.label + " | fastest2" : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
-      if (auto && src && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
+      // v8 (21/12/2026, richiesta utente: km più precisi per le tariffe): Google Routes, percorso più veloce SENZA traffico,
+      // andata e ritorno calcolati separatamente (sensi unici). Chiave «| google»: le note NON ancora pagate si ricalcolano una volta;
+      // quelle già segnate pagate tengono i km con cui sono state pagate.
+      const calcKey = src ? origin + ": " + src.label + (GKEY ? " | google" : " | fastest2") : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
+      const keepPaid = !!(e && e.paid && e.km != null && String(e.home_label || "").startsWith(origin + ": " + src?.label));
+      if (auto && src && !keepPaid && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
         const qs = [v.address ? cleanAddr(v.address) + ", Belgium" : "", v.name && v.city ? v.name + ", " + v.city + ", Belgium" : "", v.city ? v.city + ", Belgium" : ""].filter(Boolean);
         // 1) indirizzo esatto della designazione (o nome sala + città); 2) sala abituale della squadra di casa SOLO se è nella stessa città;
         // 3) centro della città della designazione. Mai la sala abituale di un'altra città: la gara può essere giocata altrove.
@@ -543,11 +662,17 @@ Deno.serve(async (req) => {
           e = { ...e, km: null, km_amount: null, home_label: null };
         }
         if (g) {
-          let km1 = 0;
-          try { const rs = await valhalla([{ lat: src.lat, lng: src.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
-          if (!km1) { try { const rs = await osrm([{ lat: src.lat, lng: src.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
-          if (km1) {
-            const km = Math.round(km1 * 2);
+          let km1 = 0, kmAR = 0;
+          if (GKEY) {
+            try {
+              const [go, back] = await Promise.all([googleRoutes([{ lat: src.lat, lng: src.lng }, g], {}, "en", false, null, false), googleRoutes([g, { lat: src.lat, lng: src.lng }], {}, "en", false, null, false)]);
+              if (go[0]?.km && back[0]?.km) kmAR = go[0].km + back[0].km;
+            } catch (_) { /* ripiego */ }
+          }
+          if (!kmAR) try { const rs = await valhalla([{ lat: src.lat, lng: src.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
+          if (!kmAR && !km1) { try { const rs = await osrm([{ lat: src.lat, lng: src.lng }, g], "en", false); km1 = rs[0]?.km || 0; } catch (_) { /* niente */ } }
+          if (kmAR || km1) {
+            const km = Math.round(kmAR || km1 * 2);
             const row = { referee_id: me.id, match_code: m.match_code, match_date: m.match_date, manual: false, km, rate: RATE, km_amount: r2(km * RATE), per_diem: PD, home_label: calcKey, origin, departure: src.label, updated_at: new Date().toISOString(), paid: e?.paid || false, paid_at: e?.paid_at || null };
             await sb.from("vcbe_drive_expenses").upsert(row, { onConflict: "referee_id,match_code,match_date" });
             e = { ...(e || {}), ...row };
@@ -574,12 +699,25 @@ Deno.serve(async (req) => {
     const lang = ["en", "fr", "nl"].includes(body.lang) ? body.lang : "en";
     const locs = via ? [from, via, to] : [from, to];
     let routes: any[] = [], err = "";
-    try { routes = await valhalla(locs, body.avoid || {}, lang, via ? 0 : 2); } catch (e) { err = String((e as Error).message || e); }
+    if (GKEY) {
+      try {
+        // «Arrivare entro»: Google calcola il traffico solo con l'ora di PARTENZA → si stima la partenza e si ricalcola una volta
+        const arr = body.arrive_by ? new Date(String(body.arrive_by)).getTime() : NaN;
+        let dep: string | null = body.depart_at ? String(body.depart_at) : null;
+        if (Number.isFinite(arr) && arr > Date.now() + 5 * 60000) dep = new Date(arr - 70 * 60000).toISOString();
+        routes = await googleRoutes(locs, body.avoid || {}, lang, !via, dep);
+        if (Number.isFinite(arr) && routes.length) {
+          const dep2 = arr - (routes[0].time_s + 600) * 1000;
+          if (Math.abs(dep2 - (arr - 70 * 60000)) > 8 * 60000 && dep2 > Date.now() + 60000) routes = await googleRoutes(locs, body.avoid || {}, lang, !via, new Date(dep2).toISOString());
+        }
+      } catch (e) { err = String((e as Error).message || e); routes = []; }
+    }
+    if (!routes.length) { try { routes = await valhalla(locs, body.avoid || {}, lang, via ? 0 : 2); } catch (e) { err += " · " + String((e as Error).message || e); } }
     if (!routes.length) {
       try { routes = await osrm(locs, lang, !via); } catch (e) { err += " · " + String((e as Error).message || e); }
     }
     if (!routes.length) return json({ ok: false, error: "no route", detail: err });
-    return json({ ok: true, routes, avoid_applied: routes[0].engine === "valhalla" });
+    return json({ ok: true, routes, avoid_applied: routes[0].engine !== "osrm" });
   }
 
   if (action === "search") {
@@ -587,6 +725,17 @@ Deno.serve(async (req) => {
     const TAGS: Record<string, string> = { parking: "amenity:parking", fuel: "amenity:fuel", cafe: "amenity:cafe" };
     const tag = TAGS[String(body.tag || "")] || "";
     if (!q && !tag) return json({ ok: true, results: [] });
+    if (GKEY) {
+      try {
+        let gr: any[] = [];
+        if (tag && okPt(body)) gr = await gPoi(String(body.tag), [{ lat: num(body.lat), lng: num(body.lng) }]);
+        else if (q) gr = await gPlaces(q, okPt(body) ? { lat: num(body.lat), lng: num(body.lng), radius: 30000 } : {});
+        if (gr.length) {
+          if (okPt(body)) { gr.forEach((r: any) => r.km = Math.round(hav(num(body.lat), num(body.lng), r.lat, r.lng) * 10) / 10); if (tag) gr.sort((a: any, b: any) => a.km - b.km); }
+          return json({ ok: true, results: gr.slice(0, 6), source: "google" });
+        }
+      } catch (_) { /* ripiego OpenStreetMap */ }
+    }
     let extra = "&limit=8";
     if (okPt(body)) extra += `&lat=${num(body.lat)}&lon=${num(body.lng)}&location_bias_scale=0.5`;
     if (tag) extra += `&osm_tag=${encodeURIComponent(tag)}`;
@@ -673,6 +822,16 @@ Deno.serve(async (req) => {
     const kind = String(body.kind || "");
     const pts = (Array.isArray(body.points) ? body.points : [body]).filter(okPt).slice(0, 3).map((p: any) => ({ lat: num(p.lat), lng: num(p.lng) }));
     if (!POI[kind] || !pts.length) return json({ ok: false, error: "bad poi" }, 400);
+    if (GKEY) {
+      try {
+        let out = await gPoi(kind, pts);
+        const seen = new Set<string>();
+        out = out.filter((r: any) => { const k = r.lat.toFixed(4) + "," + r.lng.toFixed(4); if (seen.has(k)) return false; seen.add(k); return true; });
+        out.forEach((r: any) => { r.km = Math.round(Math.min(...pts.map((p: any) => hav(p.lat, p.lng, r.lat, r.lng))) * 10) / 10; });
+        out.sort((a: any, b: any) => a.km - b.km);
+        if (out.length) return json({ ok: true, results: out.slice(0, 12), source: "google" });
+      } catch (_) { /* ripiego OpenStreetMap */ }
+    }
     const r = await poiSearch(sb, kind, pts);
     return json({ ok: true, ...r });
   }
