@@ -647,7 +647,9 @@ Deno.serve(async (req) => {
       // v8 (21/12/2026, richiesta utente: km più precisi per le tariffe): Google Routes, percorso più veloce SENZA traffico,
       // andata e ritorno calcolati separatamente (sensi unici). Chiave «| google»: le note NON ancora pagate si ricalcolano una volta;
       // quelle già segnate pagate tengono i km con cui sono state pagate.
-      const calcKey = src ? origin + ": " + src.label + (GKEY ? " | google" : " | fastest2") : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
+      // v9 (21/12/2026, scelta utente «come la federazione, il più corto»): tra i percorsi proposti da Google (principale + alternative,
+      // senza traffico) si prende il PIÙ CORTO in km, per l'andata e per il ritorno. Chiave «| google-short».
+      const calcKey = src ? origin + ": " + src.label + (GKEY ? " | google-short" : " | fastest2") : ""; // se cambia l'indirizzo, l'origine o il metodo, si ricalcola
       const keepPaid = !!(e && e.paid && e.km != null && String(e.home_label || "").startsWith(origin + ": " + src?.label));
       if (auto && src && !keepPaid && (!e || e.km == null || e.home_label !== calcKey) && Date.now() - t0 < 25000) {
         const qs = [v.address ? cleanAddr(v.address) + ", Belgium" : "", v.name && v.city ? v.name + ", " + v.city + ", Belgium" : "", v.city ? v.city + ", Belgium" : ""].filter(Boolean);
@@ -665,8 +667,10 @@ Deno.serve(async (req) => {
           let km1 = 0, kmAR = 0;
           if (GKEY) {
             try {
-              const [go, back] = await Promise.all([googleRoutes([{ lat: src.lat, lng: src.lng }, g], {}, "en", false, null, false), googleRoutes([g, { lat: src.lat, lng: src.lng }], {}, "en", false, null, false)]);
-              if (go[0]?.km && back[0]?.km) kmAR = go[0].km + back[0].km;
+              const [go, back] = await Promise.all([googleRoutes([{ lat: src.lat, lng: src.lng }, g], {}, "en", true, null, false), googleRoutes([g, { lat: src.lat, lng: src.lng }], {}, "en", true, null, false)]);
+              const minKm = (rs: any[]) => Math.min(...rs.map((r: any) => Number(r.km) || Infinity));
+              const a = minKm(go), b = minKm(back);
+              if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) kmAR = a + b;
             } catch (_) { /* ripiego */ }
           }
           if (!kmAR) try { const rs = await valhalla([{ lat: src.lat, lng: src.lng }, g], {}, "en", 0); km1 = rs[0]?.km || 0; } catch (_) { /* ripiego */ }
