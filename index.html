@@ -2295,6 +2295,9 @@ body.vx-lock{overflow:hidden}
 .nti-st{display:flex;gap:10px;margin-top:12px;align-items:flex-start}
 .nti-sn{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:var(--violet);color:#fff;font-family:var(--fd,inherit);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .nti-sx{flex:1;min-width:0;font-size:14.5px;line-height:1.55;color:var(--ink);overflow-wrap:break-word}
+.hd-hint{margin-top:7px;font-size:12.5px;line-height:1.4;border-radius:10px;padding:8px 11px;border:1px solid}
+.hd-hint.ok{color:#15803D;background:rgba(34,197,94,.10);border-color:rgba(22,163,74,.38)}
+.hd-hint.warn{color:#B91C1C;background:rgba(239,68,68,.09);border-color:rgba(220,38,38,.40);font-weight:600}
 </style>
 </head>
 <body>
@@ -2503,7 +2506,7 @@ body.vx-lock{overflow:hidden}
         <div class="field"><label data-i18n="l_league">League</label>
           <div class="seg" id="seg_league"><button class="on" data-v="Men" data-i18n="o_men">Men</button><button data-v="Women" data-i18n="o_women">Women</button></div>
         </div>
-        <div class="field"><label data-i18n="l_host">Host team</label><select id="f_team"></select></div>
+        <div class="field"><label data-i18n="l_host">Host team</label><select id="f_team"></select><div class="hd-hint" id="hd_hint" hidden></div></div>
         <div class="field" id="pi_box" style="display:none"><label data-i18n="pi_title">Problem reported at this venue in the previous match</label>
           <div class="pi-box"><div class="pi-hint" data-i18n="pi_hint">You received the details by email before the match. Please tell us whether it has been resolved.</div><div id="pi_list"></div></div>
         </div>
@@ -3756,6 +3759,7 @@ function setLang(l){
   if(typeof renderWeekMatches==="function")renderWeekMatches();
   if(typeof bkLang==="function")bkLang();
   if(typeof ntRender==="function")ntRender();
+  if(typeof hdPaint==="function")hdPaint();
 }
 
 /* "What's new". User rule 11/11/2026: every document, video or photo is NEW (small "New" tag on the item,
@@ -4201,9 +4205,83 @@ function prevIssueChecks(){ /* null = a question is still unanswered */
   return ok?out:null;
 }
 teamSel.addEventListener("change",loadPrevIssues);
+
+/* 24/12/2026 (richiesta utente, dopo il modulo di MELSENS attribuito a Caruur Gent invece che a Menen):
+   la squadra di casa viene PROPOSTA in automatico dalla designazione dell'arbitro per quella data, e se
+   l'arbitro ne sceglie un'altra compare un avviso. Non blocca mai l'invio: resta libero di cambiarla.
+   Fonte: WM.rows (RPC pubblica vcbe_public_video_matches_v2, già caricata per «Matches of the week»):
+   solo nomi e squadre, nessun dato riservato. Le chiavi tolleranti sono locali apposta, per non
+   dipendere da trKey/dgKey che stanno in altri blocchi di script. */
+var HD={row:null,set:"",state:null,msg:"",tried:false};
+function hdNameKey(n){return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]+/g," ").trim().split(" ").filter(Boolean).map(function(x){return x.replace(/(.)\1+/g,"$1").replace(/S$/,"");}).sort().join(" ");}
+function hdTeamKey(n){var stop={VOLLEY:1,VOLLEYBALL:1,VOLLEYTEAM:1,VC:1,VBC:1,VT:1,VBT:1,TEAM:1,CLUB:1,DAMES:1,HEREN:1,LADIES:1,MEN:1,WOMEN:1,ASBL:1,VZW:1,A:1};
+  return String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim().split(" ").filter(function(w){return w&&!stop[w];});}
+function hdDay(n){var d=new Date();d.setDate(d.getDate()+n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function hdRow(){
+  var nm=refSel.value,di=document.getElementById("f_date"),d=di?di.value:"";
+  if(!nm||!WM.rows||!WM.rows.length)return {n:0,row:null};
+  var k=hdNameKey(nm),hits;
+  if(d)hits=WM.rows.filter(function(r){return r.match_date===d&&hdNameKey(r.video_referee)===k;});
+  else{ /* data non indicata: si guardano le gare degli ultimi 2 giorni (il modulo si compila dopo la gara) */
+    var lo=hdDay(-2),hi=hdDay(0);
+    hits=WM.rows.filter(function(r){return r.match_date>=lo&&r.match_date<=hi&&hdNameKey(r.video_referee)===k;});
+    if(hits.length===1&&di)di.value=hits[0].match_date;
+  }
+  return {n:hits.length,row:hits.length===1?hits[0]:null};
+}
+function hdTeamOption(name){
+  var want=hdTeamKey(name);if(!want.length)return "";
+  var best="",bs=0;
+  Array.prototype.forEach.call(teamSel.options,function(o){
+    var have=hdTeamKey(o.value),c=want.filter(function(w){return have.indexOf(w)>=0;}).length;
+    if(c>=2||(c===1&&want.length===1&&have.length===1)){
+      var sc=c*10-Math.abs(have.length-want.length);if(sc>bs){bs=sc;best=o.value;}}
+  });
+  return best;
+}
+function hdLabel(r){return (r.match_code?r.match_code+" · ":"")+(r.home_team||"")+" – "+(r.away_team||"");}
+function hdPaint(){
+  var el=document.getElementById("hd_hint");if(!el)return;
+  if(!HD.state){el.hidden=true;el.textContent="";return;}
+  var m="";
+  if(HD.state==="many")m=t("hd_many");
+  else if(HD.state==="warn"&&HD.row)m=t("hd_warn").replace("{t}",HD.row.home_team||"");
+  else if(HD.row)m=t("hd_found").replace("{m}",hdLabel(HD.row));
+  el.hidden=false;el.className="hd-hint "+(HD.state==="found"?"ok":"warn");el.textContent=m;
+}
+function hdPropose(){
+  if(!WM.rows||!WM.rows.length){ /* designazioni non ancora caricate: un solo nuovo tentativo */
+    if(!HD.tried){HD.tried=true;try{loadWeekMatches();}catch(_){}setTimeout(hdPropose,1800);}
+    return;
+  }
+  var f=hdRow();HD.row=f.row;HD.set="";
+  if(f.n>1){HD.state="many";hdPaint();return;}
+  if(!f.row){HD.state=null;hdPaint();return;}
+  var lg=f.row.gender==="F"?"Women":(f.row.gender==="M"?"Men":"");
+  if(lg&&lg!==league){
+    league=lg;
+    document.querySelectorAll("#seg_league button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-v")===lg);});
+    fillTeams(league);
+  }
+  var opt=hdTeamOption(f.row.home_team);
+  HD.state="found";
+  if(opt&&teamSel.value!==opt){teamSel.value=opt;HD.set=opt;hdPaint();loadPrevIssues();return;}
+  if(opt)HD.set=opt;
+  hdPaint();
+}
+function hdCheck(){
+  if(!HD.row){HD.state=HD.state==="many"?"many":null;hdPaint();return;}
+  var want=HD.set||hdTeamOption(HD.row.home_team);
+  HD.state=(want&&teamSel.value&&teamSel.value!==want)?"warn":"found";
+  hdPaint();
+}
+refSel.addEventListener("change",hdPropose);
+(function(){var d=document.getElementById("f_date");if(d)d.addEventListener("change",hdPropose);})();
+teamSel.addEventListener("change",hdCheck);
 function fillCounts(){document.querySelectorAll("select.cnt").forEach(function(s){s.innerHTML="";for(var i=0;i<=50;i++){var o=document.createElement("option");o.value=i;o.textContent=i;s.appendChild(o);}});}
 let league="Men";
-document.querySelectorAll("#seg_league button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#seg_league button").forEach(x=>x.classList.remove("on"));b.classList.add("on");league=b.getAttribute("data-v");fillTeams(league);loadPrevIssues();}));
+document.querySelectorAll("#seg_league button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#seg_league button").forEach(x=>x.classList.remove("on"));b.classList.add("on");league=b.getAttribute("data-v");fillTeams(league);loadPrevIssues();if(typeof hdCheck==="function")hdCheck();}));
 document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");})));
 document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   if(c.getAttribute("data-v")==="No problem"){document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");}
@@ -7265,6 +7343,9 @@ function pcOpen(){var p=PG.vlist&&PG.vlist[PG.vi];if(!p)return;var tok=pcToken()
 Object.assign(T.en,{dv_onl:"online",dv_onl_none:"Nobody online",dv_onl_t:"Online now",dv_onl_you:"Chatting with you",dv_onl_grp:"In the group chat",dv_onl_chat:"In the chat",dv_onl_app:"Online in the app",dv_onl_note:"Only Video Referees signed in with their personal code are shown. Tap a name to write to them.",dv_onl_empty:"Nobody else is online right now.",dv_onl_aria:"Who is online"});
 Object.assign(T.fr,{dv_onl:"en ligne",dv_onl_none:"Personne en ligne",dv_onl_t:"En ligne maintenant",dv_onl_you:"Discute avec vous",dv_onl_grp:"Dans le chat de groupe",dv_onl_chat:"Dans le chat",dv_onl_app:"En ligne dans l'app",dv_onl_note:"Seuls les Video Referees connectés avec leur code personnel apparaissent. Touchez un nom pour lui écrire.",dv_onl_empty:"Personne d'autre n'est en ligne pour le moment.",dv_onl_aria:"Qui est en ligne"});
 Object.assign(T.nl,{dv_onl:"online",dv_onl_none:"Niemand online",dv_onl_t:"Nu online",dv_onl_you:"Chat met jou",dv_onl_grp:"In de groepschat",dv_onl_chat:"In de chat",dv_onl_app:"Online in de app",dv_onl_note:"Alleen Video Referees die met hun persoonlijke code zijn aangemeld, worden getoond. Tik op een naam om te schrijven.",dv_onl_empty:"Er is nu niemand anders online.",dv_onl_aria:"Wie is online"});
+Object.assign(T.en,{hd_found:"Your designation for this date: {m}. The host team has been filled in for you.",hd_warn:"Careful: for this date your designation is {t}. Check the host team before you send.",hd_many:"You have more than one match on this date: please choose the host team yourself."});
+Object.assign(T.fr,{hd_found:"Votre désignation pour cette date : {m}. L'équipe hôte a été remplie pour vous.",hd_warn:"Attention : pour cette date votre désignation est {t}. Vérifiez l'équipe hôte avant d'envoyer.",hd_many:"Vous avez plus d'un match à cette date : choisissez vous-même l'équipe hôte."});
+Object.assign(T.nl,{hd_found:"Je aanduiding voor deze datum: {m}. De thuisploeg is voor jou ingevuld.",hd_warn:"Let op: voor deze datum is je aanduiding {t}. Controleer de thuisploeg voor je verstuurt.",hd_many:"Je hebt meer dan één wedstrijd op deze datum: kies zelf de thuisploeg."});
 var ONL={list:[],ids:{},timer:null,busy:false};
 function dvOnlConv(){return DVP.conv||"list";}
 async function dvOnlLoad(){
